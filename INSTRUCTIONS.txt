@@ -68,12 +68,14 @@ The panel is in the 3D viewport, "Strinova" tab (N key).
     * a .uemodel or .fbx file, or
     * a skin's folder: go into it without picking a file and press Import.
       It takes its 3D model (the lobby one if there is one, since it has the
-      expressions) and its paper version, and imports them together.
+      expressions) and, with "Include paper version" ticked, its paper
+      version too.
 - Checkboxes under the button:
     * Apply Toon Shading: materials, lighting and outline.
     * Generate rig: rig with Gacha Setup, face controls and physics.
       Under it, the IK method for arms and legs: Rotation or Poles (see 6).
-    * Include paper version: also brings the skin's paper version.
+    * Include paper version: also brings the skin's paper version (ticked
+      by default).
 - "Root folder": where the textures (and FModel's .json files) are
   taken from. It fills itself in on import, you don't need to set it first:
     * from FModel's export, it is the character's folder (...\Characters\<Name>);
@@ -250,8 +252,8 @@ its bone collection inside "Face":
 Each skin has a paper version (Mesh2D folder): a flat sheet with the
 character painted on it.
 
-- With "Include paper version" (or importing the skin's folder) it is
-  imported along with the 3D model. It can also be imported later: if the
+- With "Include paper version" (ticked by default) it is imported along
+  with the 3D model. It can also be imported later: if the
   rigged 3D character is already in the scene, it joins it.
 - The same rig moves it and it uses the same lighting.
 - The panel's "Paper version" button (the rig's st_paper property) switches

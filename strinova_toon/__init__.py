@@ -175,7 +175,7 @@ def register():
         name="IK method", items=rig.IK_MODES, default="ROTATION",
         description="How the generated rig's arm and leg IK aims the elbows and knees")
     bpy.types.Scene.strinova_do_paper = bpy.props.BoolProperty(
-        name="Include paper version", default=False,
+        name="Include paper version", default=True,
         description="Also imports the skin's paper version (Mesh2D), joined to the 3D rig with its switch")
     bpy.types.Scene.strinova_fast_viewport = bpy.props.BoolProperty(
         name="Fast viewport", default=False, update=viewport.update,

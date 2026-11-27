@@ -10,7 +10,7 @@ It works with both model formats, **`.uemodel`** and **`.fbx`**, wherever they c
 
 ## What it does
 
-- **Imports** `.uemodel` and `.fbx`, or a skin's whole folder: brings in the 3D model and its paper version together. Textures near the model are found by themselves.
+- **Imports** `.uemodel` and `.fbx`, or a skin's whole folder: brings in the 3D model and, if you want, its paper version. Textures near the model are found by themselves.
 - **Toon shading** like in the game: materials rebuilt from the textures, shadow color ramps per material, smooth face shadows, highlights, glowing parts and outlines.
 - **Per-character lighting**: a sun moved with a control, hard and soft light and shadow colors, rim light and shadow softness. The colors are set with wheels in the rig or in the side panel, for the selected character only.
 - **Full rig** with [Gacha Setup](https://github.com/PaoloESAN/gacha-setup), with elbows and knees by rotation or by poles, plus hair, clothes and chest physics you turn on with a checkbox.

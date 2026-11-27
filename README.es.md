@@ -10,7 +10,7 @@ Funciona con los dos formatos de modelo: **`.uemodel`** y **`.fbx`**, vengan de 
 
 ## Qué hace
 
-- **Importa** `.uemodel` y `.fbx`, o la carpeta entera de una skin: trae el modelo 3D y su versión de papel juntos. Encuentra solo las texturas que estén cerca del modelo.
+- **Importa** `.uemodel` y `.fbx`, o la carpeta entera de una skin: trae el modelo 3D y, si quieres, su versión de papel. Encuentra solo las texturas que estén cerca del modelo.
 - **Toon shading** como en el juego: materiales reconstruidos desde las texturas, rampas de color de sombra por material, sombra de cara suave, brillos, partes luminosas y contorno.
 - **Iluminación por personaje**: un sol que se mueve con un control, colores de luz y sombra duras y suaves, luz de borde (rim) y suavidad de la sombra. Los colores se eligen con ruedas en el rig o en el panel lateral, solo para el personaje seleccionado.
 - **Rig completo** con [Gacha Setup](https://github.com/PaoloESAN/gacha-setup) con codos y rodillas por rotación o por poles, y física de pelo, ropa y pecho que se activa con una casilla.

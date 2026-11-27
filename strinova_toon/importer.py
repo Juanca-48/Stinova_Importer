@@ -135,7 +135,7 @@ class STRINOVA_OT_import(bpy.types.Operator, ImportHelper):
     directory: bpy.props.StringProperty(subtype="DIR_PATH", options={"HIDDEN", "SKIP_SAVE"})
     do_shading: bpy.props.BoolProperty(name="Apply Toon Shading", default=True)
     do_rig: bpy.props.BoolProperty(name="Generate rig", default=True)
-    do_paper: bpy.props.BoolProperty(name="Include paper version", default=False)
+    do_paper: bpy.props.BoolProperty(name="Include paper version", default=True)
     # the paper version's second import: the exact collection of the 3D import it joins (by name a
     # repeated skin would find the first copy, "Name" vs "Name.001")
     collection: bpy.props.StringProperty(options={"HIDDEN", "SKIP_SAVE"})
@@ -161,7 +161,8 @@ class STRINOVA_OT_import(bpy.types.Operator, ImportHelper):
             if not (model or paper_model):
                 self.report({"ERROR"}, rpt_("The folder has no Mesh3D or Mesh2D with an .fbx or .uemodel"))
                 return {"CANCELLED"}
-            self.filepath, self.do_paper = model or paper_model, bool(model and paper_model)
+            # its paper version only if asked (a folder with nothing but the paper version imports that)
+            self.filepath, self.do_paper = model or paper_model, self.do_paper and bool(model and paper_model)
         ext = os.path.splitext(self.filepath)[1].lower()
         # hasattr(bpy.ops.uf, ...) is always True, so check the registered operator type instead
         if ext == ".uemodel" and not hasattr(bpy.types, "UF_OT_import_uemodel"):

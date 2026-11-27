@@ -69,12 +69,14 @@ El panel está en el viewport 3D, pestaña "Strinova" (tecla N).
     * un archivo .uemodel o .fbx, o
     * la carpeta de una skin: entra en ella sin elegir archivo y pulsa
       Importar. Toma su modelo 3D (el de lobby si lo hay, porque trae las
-      expresiones) y su versión de papel, y los importa juntos.
+      expresiones) y, si está marcado "Incluir versión de papel", también
+      su versión de papel.
 - Casillas debajo del botón:
     * Aplicar Toon Shading: materiales, iluminación y contorno.
     * Generar rig: rig con Gacha Setup, controles de cara y física.
       Debajo, el método de IK de brazos y piernas: Rotación o Poles (ver 6).
-    * Incluir versión de papel: trae también la versión de papel de la skin.
+    * Incluir versión de papel: trae también la versión de papel de la skin
+      (marcada por defecto).
 - "Carpeta raíz": de dónde se toman las texturas (y los .json de
   FModel). Se rellena sola al importar, no hace falta ponerla antes:
     * desde la exportación de FModel, es la carpeta del personaje
@@ -262,8 +264,8 @@ cada una con su colección de huesos dentro de "Face":
 Cada skin trae una versión de papel (carpeta Mesh2D): una lámina con el
 personaje pintado.
 
-- Con "Incluir versión de papel" (o importando la carpeta de la skin) se
-  importa junto al modelo 3D. También se puede importar después: si el
+- Con "Incluir versión de papel" (marcada por defecto) se importa junto al
+  modelo 3D. También se puede importar después: si el
   personaje 3D ya está en la escena con rig, se une a él.
 - La mueve el mismo rig y usa la misma iluminación.
 - El botón "Versión de papel" del panel (propiedad st_paper del rig) cambia
