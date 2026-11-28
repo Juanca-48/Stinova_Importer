@@ -434,14 +434,14 @@ def shader_out(nt, color, alpha, out_node, x, y):
 
 
 # ---------- node groups ----------
-GROUP_VERSION = 17  # bump when a group changes; 2 = colours and light objects per character (and the outline
+GROUP_VERSION = 18  # bump when a group changes; 2 = colours and light objects per character (and the outline
 #   group's first version mark: older unmarked ST Outline groups, without the no-COL0 fallback, get rebuilt);
 #   3 = matcap UV without Vector Transform (broken in Blender 5.3); 6 = panel colours, shadow softness, rim;
 #   10 = shadow ramps, specular, hair highlight; 11 = hair shadow on the face;
 #   12 = environment reflection, specular from Mask2's B; 13 = Spec1 curve;
 #   14 = emission times the base colour;
 #   15 = outline as an instance, normal maps without tangents (playback speed); 16 = wheels like Blender's;
-#   17 = toon lights (toonlights.py)
+#   17 = toon lights (toonlights.py); 18 = they tint light areas too
 
 
 def shared_group(name, typ, version=None):
@@ -1690,8 +1690,8 @@ def run(obj, char_dir):
 # blackened those skins. Here they get the characters' toon (same sun, same panel colours) so a weapon
 # matches the hand that holds it, plus a matcap shine where RMO marks polished metal.
 WEAPON_CLIP = 0.3333  # OpacityMaskClipValue of the weapon materials
-WEAPON_VERSION = 9  # its own version: 3 = RMO read as emissive / roughness / metal; 4 = matcap UV without Vector Transform; 7 = panel colours, extra rim;
-#   9 = toon lights (its character's, while in its hand)
+WEAPON_VERSION = 10  # its own version: 3 = RMO read as emissive / roughness / metal; 4 = matcap UV without Vector Transform; 7 = panel colours, extra rim;
+#   9 = toon lights (its character's, while in its hand); 10 = they tint light areas too
 
 
 def build_weapon_group():

@@ -21,6 +21,7 @@ KINDS = {"POINT": 0, "SUN": 1, "SPOT": 2, "AREA": 3}  # = the numbers a driver r
 PARTS = (("ALL", "All", "The whole character", 0), ("HAIR", "Hair", "Only the hair", 1),
          ("FACE", "Face", "Only the face", 2), ("SKIN", "Skin", "Only the skin", 3),
          ("CLOTHES", "Clothes", "Only the clothes and the rest", 4))
+TINT = 0.6  # how much a light's hue tints what it lights, over the brightening (1: fully its colour)
 SLOT_KEY = "st_toon_light_{}"  # on the character's mesh: the light in each slot
 CHANNELS = ("a", "b", "c", "col", "p", "q", "s")  # st_x<n>_<channel>: what the shader reads of each light
 
@@ -143,7 +144,15 @@ def slot_group(i):
     # clean edge like the character's own sun (adding it burnt to white). Shadow: tinted by its colour (dark darkens)
     target = mix_rgb(nt, "MULTIPLY", 1.0, gi.outputs["Base Color"], colour, 1300, 0, clamp=False)
     target = mix_rgb(nt, "MULTIPLY", 1.0, target, strength, 1400, 0)
-    lit = mix_rgb(nt, "SCREEN", math(nt, "MULTIPLY", reach_it, mode, 1500, 200), gi.outputs["Color"], target, 1500, 0, clamp=False)
+    on = math(nt, "MULTIPLY", reach_it, mode, 1500, 200)
+    lit = mix_rgb(nt, "SCREEN", on, gi.outputs["Color"], target, 1500, 0, clamp=False)
+    # then its hue (its colour with the strongest channel at 1): a screen can't tint what is already near white, and an
+    # orange light on white hair left it white
+    rgb = node(nt, "ShaderNodeSeparateColor", 1300, -500)
+    nt.links.new(colour, rgb.inputs[0])
+    top = math(nt, "MAXIMUM", math(nt, "MAXIMUM", math(nt, "MAXIMUM", rgb.outputs[0], rgb.outputs[1], 1450, -500), rgb.outputs[2], 1600, -500), 0.001, 1750, -500)
+    hue = mix_rgb(nt, "DIVIDE", 1.0, colour, top, 1900, -500, clamp=False)
+    lit = mix_rgb(nt, "MULTIPLY", math(nt, "MULTIPLY", on, TINT, 1900, -350), lit, hue, 2050, 0, clamp=False)
     shade = math(nt, "MULTIPLY", math(nt, "MINIMUM", math(nt, "MULTIPLY", reach_it, strength, 1300, -200), 1.0, 1400, -200),
                  math(nt, "SUBTRACT", 1.0, mode, 1300, -350), 1450, -250)
     nt.links.new(mix_rgb(nt, "MULTIPLY", shade, lit, colour, 1550, -100, clamp=False), go.inputs["Color"])
