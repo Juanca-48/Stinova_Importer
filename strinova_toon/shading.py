@@ -434,13 +434,14 @@ def shader_out(nt, color, alpha, out_node, x, y):
 
 
 # ---------- node groups ----------
-GROUP_VERSION = 16  # bump when a group changes; 2 = colours and light objects per character (and the outline
+GROUP_VERSION = 17  # bump when a group changes; 2 = colours and light objects per character (and the outline
 #   group's first version mark: older unmarked ST Outline groups, without the no-COL0 fallback, get rebuilt);
 #   3 = matcap UV without Vector Transform (broken in Blender 5.3); 6 = panel colours, shadow softness, rim;
 #   10 = shadow ramps, specular, hair highlight; 11 = hair shadow on the face;
 #   12 = environment reflection, specular from Mask2's B; 13 = Spec1 curve;
 #   14 = emission times the base colour;
-#   15 = outline as an instance, normal maps without tangents (playback speed); 16 = wheels like Blender's
+#   15 = outline as an instance, normal maps without tangents (playback speed); 16 = wheels like Blender's;
+#   17 = toon lights (toonlights.py)
 
 
 def shared_group(name, typ, version=None):
@@ -606,6 +607,7 @@ def build_toon_group():
     sock(ng, "Highlight", "INPUT", "NodeSocketFloat", 0.0)
     sock(ng, "View Limit", "INPUT", "NodeSocketFloat", 1.0)
     sock(ng, "View Limit Blur", "INPUT", "NodeSocketFloat", 0.1)
+    sock(ng, "Part", "INPUT", "NodeSocketFloat", 0.0)  # for the toon lights' filter (toonlights.part_of)
     for name, (typ, default) in RIM_INPUTS.items():
         sock(ng, name, "INPUT", typ, default)
     nt = ng
@@ -627,6 +629,9 @@ def build_toon_group():
         nt.links.new(matcap_uv(nt, N, -500, -250), go.inputs["MatCap UV"])
     col = toon_mix(nt, lit, soft, ndl, N, gi.outputs["Base Color"], None,
                    {k: gi.outputs[k] for k in RIM_INPUTS}, 100, 100, ramp)
+    from . import toonlights
+    with section(nt, "Toon lights", "light"):
+        col = toonlights.chain(nt, col, gi.outputs["Base Color"], N, gi.outputs["Part"], 300, 300)
     with section(nt, "MatCap and emission", "color"):
         col = mix_rgb(nt, "ADD", gi.outputs["MatCap Pow"], col, gi.outputs["MatCap"], 450, 100)
         # tinted by the base colour: Meredith S209's heel light is blue in the game, violet if just added
@@ -675,6 +680,7 @@ def build_face_group():
     sock(ng, "Hair Shadow", "INPUT", "NodeSocketFloat", 0.0)
     sock(ng, "Hair Shadow Bias", "INPUT", "NodeSocketFloat", 0.015)
     sock(ng, "Flip Side", "INPUT", "NodeSocketFloat", 0.0)  # set 1 if shadow lands on the wrong side
+    sock(ng, "Part", "INPUT", "NodeSocketFloat", 2.0)  # for the toon lights' filter: the face
     nt = ng
     with section(nt, "Inputs", "in"):
         gi = node(nt, "NodeGroupInput", -1300, 0)
@@ -722,6 +728,9 @@ def build_face_group():
         u = math(nt, "MINIMUM", u, free, 740, 50)
         ramp = ramp_color(nt, u, gi.outputs["Ramp ID"], scaled_softness(nt, 1.0, -200, -300), 560, 50)
     col = toon_mix(nt, lit, soft, None, normal, gi.outputs["Base Color"], None, None, 400, 150, ramp)
+    from . import toonlights
+    with section(nt, "Toon lights", "light"):
+        col = toonlights.chain(nt, col, gi.outputs["Base Color"], normal, gi.outputs["Part"], 500, 300)
     with section(nt, "Output (emission + transparency)", "out", extra=(go,)):
         shader_out(nt, col, gi.outputs["Alpha"], go, 650, -300)
     arrange_sections(nt)
@@ -866,6 +875,8 @@ def _drive(owner, path, index, expr, variables):
         v = d.variables.new()
         v.name, v.type = name, "TRANSFORMS" if channel else "SINGLE_PROP"
         t = v.targets[0]
+        if not channel:
+            t.id_type = target.id_type  # an object, a mesh, a light...
         t.id = target
         if channel:
             t.bone_target, t.transform_type, t.transform_space = where, channel[0], "LOCAL_SPACE"
@@ -896,7 +907,9 @@ def bind_settings(mesh, arm):
 
 
 def follow_settings(mesh, host):
-    """Light `mesh` (a paper version, a weapon) with `host`'s panel; neutral without one."""
+    """Light `mesh` (a paper version, a weapon) with `host`'s panel and toon lights; neutral without one."""
+    from . import toonlights
+    toonlights.follow(mesh, host)
     for c in COLORS:
         name = f"st_l_{c}"
         _neutral(mesh, c)
@@ -1031,11 +1044,14 @@ def setup_material(mat, data, tex_idx, mesh_skin, face_group, toon_group, report
     base = tex(nt, base_p, "sRGB", -600, 200)
     is_face = "FaceShadowMask" in t
     g = node(nt, "ShaderNodeGroup", 200, 0, node_tree=face_group if is_face else toon_group)
+    from . import toonlights
+    g.inputs["Part"].default_value = toonlights.part_of(mat.name, is_face)
     nt.links.new(base.outputs["Color"], g.inputs["Base Color"])
     # Paper (Mesh2D) atlases use alpha as the white paper-border mask (0 on the drawing), not as
     # opacity: channel-packed so the colour isn't premultiplied to black, and alpha left unlinked
     paper = f"{os.sep}Mesh2D{os.sep}" in base_p
     if paper:
+        g.inputs["Part"].default_value = 0.0  # a single sheet: lit by the toon lights for the whole character
         base.image.alpha_mode = "CHANNEL_PACKED"
     else:
         nt.links.new(base.outputs["Alpha"], g.inputs["Alpha"])
@@ -1674,7 +1690,8 @@ def run(obj, char_dir):
 # blackened those skins. Here they get the characters' toon (same sun, same panel colours) so a weapon
 # matches the hand that holds it, plus a matcap shine where RMO marks polished metal.
 WEAPON_CLIP = 0.3333  # OpacityMaskClipValue of the weapon materials
-WEAPON_VERSION = 8  # its own version: 3 = RMO read as emissive / roughness / metal; 4 = matcap UV without Vector Transform; 7 = panel colours, extra rim
+WEAPON_VERSION = 9  # its own version: 3 = RMO read as emissive / roughness / metal; 4 = matcap UV without Vector Transform; 7 = panel colours, extra rim;
+#   9 = toon lights (its character's, while in its hand)
 
 
 def build_weapon_group():
@@ -1693,6 +1710,7 @@ def build_weapon_group():
     sock(ng, "Shadow Tint", "INPUT", "NodeSocketColor", SHADOW_TINT)
     sock(ng, "Middle Value", "INPUT", "NodeSocketFloat", 0.15)
     sock(ng, "Softness", "INPUT", "NodeSocketFloat", 0.03)
+    sock(ng, "Part", "INPUT", "NodeSocketFloat", 0.0)  # toon lights: only those for the whole character
     nt = ng
     with section(nt, "Inputs", "in"):
         gi = node(nt, "NodeGroupInput", -900, 0)
@@ -1711,6 +1729,9 @@ def build_weapon_group():
         nt.links.new(gi.outputs["RMO"], rmo.inputs[0])
     base = gi.outputs["Base Color"]
     col = toon_mix(nt, lit, soft, ndl, N, base, gi.outputs["Shadow Tint"], None, 100, 100)
+    from . import toonlights
+    with section(nt, "Toon lights (its character's, in the hand)", "light"):
+        col = toonlights.chain(nt, col, base, N, gi.outputs["Part"], 300, 300)
     with section(nt, "Metal shine (matcap where the metal is polished) and emission", "color"):
         polish = math(nt, "MULTIPLY", rmo.outputs[2], math(nt, "SUBTRACT", 1.0, rmo.outputs[1], 300, -300), 450, -300)
         shine = math(nt, "MULTIPLY", polish, gi.outputs["Metal Shine"], 600, -300)

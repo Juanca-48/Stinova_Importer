@@ -179,6 +179,28 @@ ES = {
     "The character's left hand goes to the weapon's grip": "La mano izquierda del personaje va al agarre del arma",
     "Could not create the grip on this weapon": "No se pudo crear el agarre en esta arma",
     "Left hand of {} on the grip of {}": "Mano izquierda de {} en el agarre de {}",
+    # toon lights
+    "Toon Lights": "Luces toon",
+    "Add toon light": "Añadir luz toon",
+    "Adds a light that lights only this character, with the toon cut (the set is lit with ordinary lights)":
+        "Añade una luz que ilumina solo a este personaje, con el corte toon (el escenario se ilumina con luces normales)",
+    "Toon light": "Luz toon",
+    "Selects, updates or deletes this toon light": "Selecciona, actualiza o borra esta luz toon",
+    "Update after the type change": "Actualizar tras cambiar el tipo",
+    "Select a character with toon shading": "Selecciona un personaje con toon shading",
+    "Up to {} toon lights per character": "Hasta {} luces toon por personaje",
+    "Parts": "Partes",
+    "Which parts of the character this toon light reaches": "A qué partes del personaje llega esta luz toon",
+    "The whole character": "Todo el personaje",
+    "Only the hair": "Solo el pelo",
+    "Only the face": "Solo la cara",
+    "Only the skin": "Solo la piel",
+    "Clothes": "Ropa",
+    "Only the clothes and the rest": "Solo la ropa y lo demás",
+    "Darkens instead of lighting: its colour tints what it reaches":
+        "Oscurece en vez de iluminar: su color tiñe lo que alcanza",
+    "How soft the edge where it stops reaching is (its distance, its cone, its beam)":
+        "Lo suave que es el borde donde deja de llegar (su distancia, su cono, su haz)",
 }
 
 # operator labels are looked up in the "Operator" context, everything else in the default one.

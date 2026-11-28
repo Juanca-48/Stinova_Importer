@@ -13,9 +13,9 @@ bl_info = {
 # Strinova (PaperMan) character setup, one module per concern: see the module list in INSTRUCCIONES.txt.
 if "bpy" in locals():  # add-on reload: refresh the submodules too (import_module also loads new ones)
     import importlib
-    for _n in ("common", "i18n", "shading", "own_textures", "effects", "face", "accessory", "skirt", "rig", "paper", "importer", "weapon", "migrate", "viewport"):
+    for _n in ("common", "i18n", "shading", "own_textures", "effects", "face", "accessory", "skirt", "rig", "paper", "importer", "weapon", "migrate", "viewport", "toonlights"):
         importlib.reload(importlib.import_module(f".{_n}", __package__))
-from . import common, i18n, shading, face, accessory, skirt, rig, paper, importer, weapon, migrate, viewport
+from . import common, i18n, shading, face, accessory, skirt, rig, paper, importer, weapon, migrate, viewport, toonlights
 import bpy
 
 
@@ -110,8 +110,11 @@ class STRINOVA_PT_lighting(bpy.types.Panel):
     @staticmethod
     def character(context):
         """The mesh of the selected character, or None. Selected, not only active: an object stays active
-        after it is deselected. A weapon in a hand follows its character's lighting: not shown."""
+        after it is deselected. A weapon in a hand follows its character's lighting: not shown. One of its
+        toon lights selected counts as the character."""
         ob = context.active_object
+        if ob and ob.select_get() and isinstance(ob.get("st_toon_target"), bpy.types.Object):
+            return ob["st_toon_target"]
         mesh = common.target_mesh(context) if ob and ob.select_get() else None
         return mesh if mesh and not mesh.get("st_weapon_host") and (
             shading.lighting_source(mesh) or "ST Outline" in mesh.modifiers and not mesh.get("st_weapon")) else None
@@ -144,6 +147,8 @@ class STRINOVA_PT_lighting(bpy.types.Panel):
             col.prop(shading.mod_input(omod, "Width"), "value", text="Outline width")
             if not context.scene.strinova_fast_viewport:
                 col.prop(omod, "show_viewport", text="Outline in viewport")  # off: faster playback; renders keep it
+        if src and not src.get("st_weapon") and "ST Light Vectors" in src.modifiers:
+            toonlights.draw(col, src)
 
 
 class STRINOVA_AddonPreferences(bpy.types.AddonPreferences):
@@ -159,7 +164,7 @@ class STRINOVA_AddonPreferences(bpy.types.AddonPreferences):
         self.layout.prop(self, "fmodel_dir")
 
 
-classes = importer.classes + weapon.classes + shading.classes + rig.classes + (STRINOVA_PT_panel, STRINOVA_PT_lighting, STRINOVA_AddonPreferences)
+classes = importer.classes + weapon.classes + shading.classes + rig.classes + toonlights.classes + (STRINOVA_PT_panel, STRINOVA_PT_lighting, STRINOVA_AddonPreferences)
 
 
 def register():
@@ -167,6 +172,7 @@ def register():
     migrate.register()
     for c in classes:
         bpy.utils.register_class(c)
+    toonlights.register_props()
     bpy.types.Scene.strinova_do_shading = bpy.props.BoolProperty(
         name="Apply Toon Shading", default=True, description="Toon materials, lighting and outline on import")
     bpy.types.Scene.strinova_do_rig = bpy.props.BoolProperty(
@@ -196,6 +202,7 @@ def unregister():
     del bpy.types.Scene.strinova_do_rig
     del bpy.types.Scene.strinova_ik_mode
     del bpy.types.Scene.strinova_do_paper
+    toonlights.unregister_props()
     for c in reversed(classes):
         bpy.utils.unregister_class(c)
     bpy.app.translations.unregister(__name__)
