@@ -17,6 +17,7 @@ Funciona con los dos formatos de modelo: **`.uemodel`** y **`.fbx`**, vengan de 
 - **Cara ordenada**: los controles de expresión agrupados en Ojos, Pupilas, Cejas, Boca, Labios y Cabeza, con colores, control de mirada y parpadeo.
 - **Versión de papel**: cambia entre el modelo 3D y el de papel en un fotograma, como en el juego.
 - **Accesorios**: máscaras y sombreros con su propio hueso y un interruptor para mostrarlos u ocultarlos.
+- **Luces toon**: luces de punto, foco, área y sol que iluminan solo a su personaje, con el corte toon, controladas desde el rig. Cada una puede limitarse al pelo, la cara, la piel o la ropa, u oscurecer en vez de iluminar.
 - **Varios personajes** en la misma escena, cada uno con su propia luz.
 - **Armas** con su propio botón: cuerpo, mira, colgante y cargador montados, con su shading y su propia luz, y un botón para ponerlas en la mano del personaje, donde toman la luz de este.
 

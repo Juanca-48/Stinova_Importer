@@ -17,6 +17,7 @@ It works with both model formats, **`.uemodel`** and **`.fbx`**, wherever they c
 - **Tidy face**: expression controls grouped into Eyes, Pupils, Brows, Mouth, Lips and Head, with colors, a look-at control and blinking.
 - **Paper version**: switch between the 3D model and the paper one in a single frame, like in the game.
 - **Accessories**: masks and hats with their own bone and a switch to show or hide them.
+- **Toon lights**: point, spot, area and sun lights that light only their character, with the toon cut, controlled from the rig. Each one can be limited to the hair, face, skin or clothes, or darken instead of lighting.
 - **Several characters** in the same scene, each with its own light.
 - **Weapons** with their own button: body, sight, pendant and magazine assembled, with their shading and their own light, and a button to put them in the character's hand, where they take the character's light.
 

@@ -10,6 +10,7 @@ works out per pixel from the surface's position. Nothing per vertex: EEVEE allow
 attributes, and three per light went over it. Each slot is a small shader group chained after the toon colour.
 The paper version and a weapon in the character's hand follow its toon lights (follow), as they follow its panel.
 shortcut: no cast shadows (nothing blocks a light) and SLOTS lights per character. Revisit if wanted."""
+from math import cos, sin, tau
 import bpy
 from mathutils import Vector
 from . import shading
@@ -21,6 +22,9 @@ KINDS = {"POINT": 0, "SUN": 1, "SPOT": 2, "AREA": 3}  # = the numbers a driver r
 PARTS = (("ALL", "All", "The whole character", 0), ("HAIR", "Hair", "Only the hair", 1),
          ("FACE", "Face", "Only the face", 2), ("SKIN", "Skin", "Only the skin", 3),
          ("CLOTHES", "Clothes", "Only the clothes and the rest", 4))
+BONE = "ST Toon Light {}"  # its control in the rig ("Lighting" bone collection): the light follows it
+BONE_LENGTH = 0.12
+PLACE = (0.0, -1.0, 1.5)  # where a new light appears, in the rig's rest space under its root: 1 m in front, 1.5 m up
 TINT = 0.6  # how much a light's hue tints what it lights, over the brightening (1: fully its colour)
 SLOT_KEY = "st_toon_light_{}"  # on the character's mesh: the light in each slot
 CHANNELS = ("a", "b", "c", "col", "p", "q", "s")  # st_x<n>_<channel>: what the shader reads of each light
@@ -289,6 +293,112 @@ def _refresh(mesh):
             follow(o, mesh)
 
 
+def _widget(kind):
+    """The control's shape, in metres, along the bone (= where the light shines): a ring for a point, a cone for a
+    spot, a slab for an area, rays for a sun."""
+    ring = shading._circle(0.04, 16)
+    if kind == "SPOT":
+        verts = [(0, 0, 0)] + [(x, 0.12, z) for x, _, z in ring]
+        edges = [(1 + k, 1 + (k + 1) % 16) for k in range(16)] + [(0, 1 + k) for k in (0, 4, 8, 12)]
+    elif kind == "AREA":
+        verts = [(-0.08, 0, -0.02), (0.08, 0, -0.02), (0.08, 0, 0.02), (-0.08, 0, 0.02), (0, 0, 0), (0, 0.12, 0)]
+        edges = [(0, 1), (1, 2), (2, 3), (3, 0), (4, 5)]
+    elif kind == "SUN":
+        rays = [(cos(tau * k / 8), sin(tau * k / 8)) for k in range(8)]
+        verts = ring + [(0.06 * c, 0, 0.06 * s) for c, s in rays] + [(0.09 * c, 0, 0.09 * s) for c, s in rays] + [(0, 0, 0), (0, 0.12, 0)]
+        edges = [(k, (k + 1) % 16) for k in range(16)] + [(16 + k, 24 + k) for k in range(8)] + [(32, 33)]
+    else:  # point: two crossed rings
+        verts = ring + [(x, z, 0) for x, _, z in ring]
+        edges = [(k, (k + 1) % 16) for k in range(16)] + [(16 + k, 16 + (k + 1) % 16) for k in range(16)]
+    return shading._mesh_obj(f"WGT-ST_toon_{kind.lower()}", verts, None, None, None, edges=edges)
+
+
+class _Edit:
+    """The rig in edit mode for a moment, coming back to where the user was."""
+    def __init__(self, context, arm):
+        self.context, self.arm = context, arm
+
+    def __enter__(self):
+        vl = self.context.view_layer
+        self.active = vl.objects.active
+        self.mode = self.active.mode if self.active else "OBJECT"
+        if self.active and self.active.mode != "OBJECT":
+            bpy.ops.object.mode_set(mode="OBJECT")
+        vl.objects.active = self.arm
+        bpy.ops.object.mode_set(mode="EDIT")
+        return self.arm.data.edit_bones
+
+    def __exit__(self, *exc):
+        bpy.ops.object.mode_set(mode="OBJECT")
+        vl = self.context.view_layer
+        vl.objects.active = self.active
+        if self.active and self.mode in ("POSE", "EDIT") and self.active.type == "ARMATURE":
+            bpy.ops.object.mode_set(mode=self.mode)
+        return False
+
+
+def _root_space(arm):
+    """World matrix of the rig's rest space as the root bone has moved it now: a point at rest under the root goes
+    where this takes it (the rig's own matrix if it has no root)."""
+    root = arm.pose.bones.get("root")
+    if not root:
+        return arm.matrix_world.copy()
+    return arm.matrix_world @ root.matrix @ root.bone.matrix_local.inverted()
+
+
+def _rig_bone(context, mesh, i, ob):
+    """A control bone in the character's rig for light `ob`, where it is and pointing where it shines; the light
+    follows it (Child Of), so it is posed and keyed with the other controls. False if the rig can't be edited."""
+    arm = mesh.find_armature()
+    if not arm or arm.name not in context.view_layer.objects or not arm.visible_get():
+        return False
+    name = BONE.format(i + 1)
+    context.view_layer.update()  # a light just placed: its world matrix isn't updated yet (it read as the origin)
+    mw = ob.matrix_world.copy()
+    W = arm.matrix_world
+    shine = (mw.to_3x3() @ Vector((0, 0, -1))).normalized()
+    up = (mw.to_3x3() @ Vector((0, 1, 0))).normalized()
+    # the bone hangs from the root: placed at rest where the root's current pose takes it to the light
+    to_rest = _root_space(arm).inverted()
+    try:
+        with _Edit(context, arm) as eb:
+            b = eb.get(name) or eb.new(name)
+            b.head = to_rest @ mw.translation
+            b.tail = to_rest @ (mw.translation + shine * BONE_LENGTH)
+            b.align_roll(to_rest.to_3x3() @ up)
+            b.parent, b.use_deform = eb.get("root"), False
+    except RuntimeError:
+        return False
+    pb = arm.pose.bones[name]
+    pb.custom_shape = _widget(ob.data.type)
+    pb.use_custom_shape_bone_size = False  # the shape in metres
+    coll = arm.data.collections_all.get(shading.COLL) or arm.data.collections.new(shading.COLL)
+    coll.assign(pb.bone)
+    context.view_layer.update()
+    # the light: off the rig object, onto its bone (Child Of keeps it where it is)
+    for c in [c for c in ob.constraints if c.type == "CHILD_OF"]:
+        ob.constraints.remove(c)
+    ob.parent = None
+    ob.matrix_world = mw
+    c = ob.constraints.new("CHILD_OF")
+    c.name, c.target, c.subtarget = "ST Toon Light", arm, name
+    c.inverse_matrix = (W @ pb.matrix).inverted()
+    ob["st_toon_bone"] = name
+    return True
+
+
+def _drop_bone(context, mesh, ob):
+    name = ob.get("st_toon_bone") if ob else None
+    arm = mesh.find_armature()
+    if not name or not arm or name not in arm.data.bones:
+        return
+    try:
+        with _Edit(context, arm) as eb:
+            eb.remove(eb[name])
+    except RuntimeError:
+        pass
+
+
 def add(context, mesh, kind):
     """A new toon light of `kind` for `mesh`, in its first free slot. Returns it, or None if all are taken."""
     _upgrade(mesh)
@@ -309,27 +419,27 @@ def add(context, mesh, kind):
             setattr(ob, p, False)
     ld.energy = 1.0 if kind == "SUN" else 1000.0
     if kind != "SUN":
-        ld.use_custom_distance, ld.cutoff_distance = True, 1.0 if kind == "POINT" else 2.0
+        ld.use_custom_distance, ld.cutoff_distance = True, 2.0 if kind == "POINT" else 3.0  # from PLACE, past the head
     if kind == "SPOT":
         ld.spot_size, ld.spot_blend = 0.5, 0.15
     elif kind == "AREA":  # a slit
         ld.shape, ld.size, ld.size_y, ld.spread = "RECTANGLE", 0.4, 0.06, 0.2
-    # in front of the face, a little up and to the side, aimed at the head
-    rot = arm.matrix_world.to_3x3() if arm else mesh.matrix_world.to_3x3()
-    ob.location = head + rot @ Vector((0.3, -0.7, 0.25))
+    # where it is easy to find: relative to the root, PLACE (1 m in front, 1.5 m up), aimed at the head
+    ob.location = _root_space(arm) @ Vector(PLACE) if arm else mesh.matrix_world @ Vector(PLACE)
     ob.rotation_euler = (head - ob.location).to_track_quat("-Z", "Y").to_euler()
-    if arm:
-        ob.parent = arm
-        ob.matrix_parent_inverse = arm.matrix_world.inverted()  # follows the character from where it is
     mesh[SLOT_KEY.format(i)] = ob
     ob["st_toon_target"] = mesh
+    if arm and not _rig_bone(context, mesh, i, ob):  # a rig that can't be edited now (hidden): follow it anyway
+        ob.parent = arm
+        ob.matrix_parent_inverse = arm.matrix_world.inverted()
     _bind(mesh, i, ob)
     _refresh(mesh)
     return ob
 
 
-def remove(mesh, i):
+def remove(mesh, i, context=None):
     ob = lights(mesh)[i]
+    _drop_bone(context or bpy.context, mesh, ob)
     _unbind(mesh, i)
     if SLOT_KEY.format(i) in mesh:
         del mesh[SLOT_KEY.format(i)]
@@ -382,16 +492,32 @@ class STRINOVA_OT_toon_light(bpy.types.Operator):
         mesh = _mesh(context)
         ob = lights(mesh)[self.slot] if mesh else None
         if self.action == "DELETE" and mesh:
-            remove(mesh, self.slot)
-        elif ob and self.action == "UPDATE":
+            remove(mesh, self.slot, context)
+        elif ob and self.action == "UPDATE":  # also gives a light from before the rig controls its bone
+            if not ob.get("st_toon_bone"):
+                _rig_bone(context, mesh, self.slot, ob)
             _bind(mesh, self.slot, ob)
             _refresh(mesh)
         elif ob:
-            for o in context.view_layer.objects:
-                o.select_set(False)
-            ob.hide_set(False)
-            ob.select_set(True)
-            context.view_layer.objects.active = ob
+            arm = mesh.find_armature()
+            name = ob.get("st_toon_bone")
+            if arm and name in arm.data.bones and arm.visible_get():  # its control, in pose mode
+                if context.mode != "OBJECT":
+                    bpy.ops.object.mode_set(mode="OBJECT")
+                for o in context.view_layer.objects:
+                    o.select_set(False)
+                arm.select_set(True)
+                context.view_layer.objects.active = arm
+                bpy.ops.object.mode_set(mode="POSE")
+                for pb in arm.pose.bones:  # Blender 5: the selection lives on the pose bone
+                    pb.select = pb.name == name
+                arm.data.bones.active = arm.data.bones[name]
+            else:
+                for o in context.view_layer.objects:
+                    o.select_set(False)
+                ob.hide_set(False)
+                ob.select_set(True)
+                context.view_layer.objects.active = ob
         return {"FINISHED"}
 
 
@@ -411,10 +537,8 @@ def draw(layout, mesh):
         head = sub.row(align=True)
         op = head.operator(STRINOVA_OT_toon_light.bl_idname, text=ob.name, icon=ICONS.get(ob.data.type, "LIGHT"), emboss=False)
         op.slot, op.action = i, "SELECT"
-        op = head.operator(STRINOVA_OT_toon_light.bl_idname, text="", icon="X", emboss=False)
-        op.slot, op.action = i, "DELETE"
-        if ob.get("st_toon_kind") != ob.data.type:  # its type was changed in the light's properties
-            op = sub.operator(STRINOVA_OT_toon_light.bl_idname, text="Update after the type change", icon="FILE_REFRESH")
+        if ob.get("st_toon_kind") != ob.data.type or not ob.get("st_toon_bone"):  # type changed, or made before the rig control
+            op = sub.operator(STRINOVA_OT_toon_light.bl_idname, text="Update", icon="FILE_REFRESH")
             op.slot, op.action = i, "UPDATE"
         line = sub.row(align=True)
         line.prop(ob.data, "color", text="")
@@ -423,6 +547,8 @@ def draw(layout, mesh):
         line.prop(ob, "st_toon_part", text="")
         line.prop(ob, "st_toon_shadow", text="Shadow", toggle=True, icon="SHADING_SOLID")
         sub.prop(ob, "st_toon_edge", text="Edge", slider=True)
+        op = sub.operator(STRINOVA_OT_toon_light.bl_idname, text="Delete light", icon="TRASH")
+        op.slot, op.action = i, "DELETE"
 
 
 classes = (STRINOVA_OT_add_toon_light, STRINOVA_OT_toon_light)

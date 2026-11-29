@@ -3,14 +3,11 @@ STRINOVA TOON SETUP - USER GUIDE
 
 Blender add-on that imports Strinova characters and gets them ready to use:
 toon shading, lighting, a rig with face controls, and hair and clothes physics.
+Works with .uemodel and .fbx.
 
-Works with both model formats: .uemodel and .fbx.
-
-Language: the panel is in English, or in Spanish when Blender's interface is
-in Spanish (Edit > Preferences > Interface > Translation). What the add-on
-creates inside the scene (bone collections, controls, collections) has English
-names. Scenes made with versions before 1.1.1, which used Spanish names, are
-renamed automatically when opened.
+The panel is in Spanish when Blender's interface is in Spanish
+(Edit > Preferences > Interface > Translation). What the add-on creates in the
+scene (controls, collections) has English names.
 Spanish guide: INSTRUCCIONES.txt.
 
 
@@ -18,45 +15,23 @@ Spanish guide: INSTRUCCIONES.txt.
 ---------------
 
 - Blender 5.2 or 5.3.
-- Gacha Setup (the "setup_wizard" add-on): required to generate the rig.
+- Gacha Setup (the "setup_wizard" add-on), for the rig:
   https://github.com/PaoloESAN/gacha-setup/releases
-- UEFormat v10 or later: only to import .uemodel files.
-  Not needed for .fbx.
+- UEFormat v10 or later, only to import .uemodel:
   https://github.com/h4lfheart/UEFormat
-- For the toon shading, the textures (.png) with the game's file names,
-  next to the model or in a folder above it (for example FModel's export,
-  ...\Kanami\ with its skins inside). The add-on finds them by itself.
-  Each material's data, characters and weapons (which texture goes in each
-  channel, shine, transparency...), is already bundled with the add-on
-  (strinova_toon\materials.json), so FModel's .json files are not needed.
-  If the folder does have the .json files, those are used (in case they are
-  newer).
-  The model can come from another source; without the textures the importer,
-  the rig and the face work the same, but the materials stay as imported.
+- The character's textures (.png with the game's names), next to the model or
+  in a folder above it, as FModel exports them. Without them the rig and the
+  face work, but the materials stay as imported.
 
 
 2. INSTALLATION
 ---------------
 
-Normal installation:
   1. On GitHub, in the Releases section (right column of the repository),
      download strinova_toon-vX.Y.Z.zip from the latest version.
      Don't unzip it.
-  2. (For the development version, without a release: green "Code >
-     Download ZIP" button, unzip it and zip the "strinova_toon" folder on
-     its own.)
-  3. In Blender: Edit > Preferences > Add-ons > Install from Disk, pick the zip.
-  4. Enable "Strinova Toon Setup" and "Gacha Setup".
-
-For development (Blender loads the add-on straight from the repository):
-  Close Blender and run in PowerShell:
-
-    New-Item -ItemType Junction `
-      -Path "$env:APPDATA\Blender Foundation\Blender\5.2\scripts\addons\strinova_toon" `
-      -Target "<repository path>\strinova_toon"
-
-  Then enable it in Preferences > Add-ons. Changes show up when you restart
-  Blender or reload the add-on.
+  2. In Blender: Edit > Preferences > Add-ons > Install from Disk, pick the zip.
+  3. Enable "Strinova Toon Setup" and "Gacha Setup".
 
 
 3. IMPORTING A CHARACTER
@@ -64,326 +39,168 @@ For development (Blender loads the add-on straight from the repository):
 
 The panel is in the 3D viewport, "Strinova" tab (N key).
 
-- "Import character" accepts:
-    * a .uemodel or .fbx file, or
-    * a skin's folder: go into it without picking a file and press Import.
-      It takes its 3D model (the lobby one if there is one, since it has the
-      expressions) and, with "Include paper version" ticked, its paper
-      version too.
-- Checkboxes under the button:
+- "Import character": pick a .uemodel or .fbx, or go into a skin's folder and
+  press Import without picking a file. From a folder it takes the lobby model,
+  which is the one with the facial expressions.
+- Checkboxes:
     * Apply Toon Shading: materials, lighting and outline.
-    * Generate rig: rig with Gacha Setup, face controls and physics.
-      Under it, the IK method for arms and legs: Rotation or Poles (see 6).
-    * Include paper version: also brings the skin's paper version (ticked
-      by default).
-- "Root folder": where the textures (and FModel's .json files) are
-  taken from. It fills itself in on import, you don't need to set it first:
-    * from FModel's export, it is the character's folder (...\Characters\<Name>);
-    * anywhere else (an .fbx, another export), the add-on looks for the
-      model's textures in its own folder first and then in the folders above
-      it (up to 7 levels), and keeps the nearest one that has them.
-  Only if they are nowhere near the model does it look for the character in
-  FModel's export (the "FModel export folder" of the add-on's preferences)
-  or use the folder already in the panel: set it to the folder with the
-  textures and import again.
-  The search never walks a whole drive or very large folders (your user
-  folder, for example), so keep the textures near the model.
-- Everything imported goes into a "<Character> <Skin>" collection, for
-  example "Flavia S001" or "Kanami Ruiseñor" (taken from the model's folders
-  .../<Character>/<Skin>/Mesh3D/...; a loose file uses its own name).
-
-Which model to use: each skin has the match model (Mesh3D) and the lobby one
-(Mesh3DLobby). Almost always only the lobby one has the facial expressions.
+    * Generate rig: rig, face controls and physics. Under it you choose how
+      elbows and knees bend: Rotation or Poles (see 6).
+    * Include paper version: also imports the paper version.
+- "Root folder": fills itself in with the folder that holds the textures. If
+  the add-on can't find them, set that folder here and import again.
+- Everything imported goes into a collection named after the character and
+  the skin.
 
 
 4. CHARACTER PANEL
 ------------------
 
-With the character (mesh or rig) selected, the panel shows a collapsible
-section with its name:
+With the character selected, the panel shows its section:
 
 - Paper version: switches between the 3D model and the paper one (see 8).
 - Show <accessory>: shows or hides each accessory (see 9).
-- Physics: turns physics on or off instantly. Animatable.
-- Hair / Bangs / Clothes / Chest inertia: how much they lag and drag.
-  Starting values: 0.56 / 0.28 / 0.32 / 0.20. Bangs and the front locks
-  move half as much as the back hair.
-- Skirt collision (characters with cloth hanging from the hips): when a leg
-  moves, the cloth in its way goes with it (over the thigh, hanging from the
-  knee) instead of being gone through; long ribbons swing out with the leg and
-  droop from their middle. Nothing changes with the legs at rest. Animatable
-  (right-click > Insert Keyframe). Skirt smoothing: how much the cloth around
-  follows; less removes more clipping but can leave sharp folds.
-
-These values are properties of each rig: every character has its own.
-They are also in the rig's Object Properties > Custom Properties.
+- Physics: turns the hair, clothes and chest physics on or off. Animatable.
+- Hair, bangs, clothes and chest inertia: how much each part lags behind when
+  moving.
+- Skirt collision: the skirt's cloth moves out of the way of the legs instead
+  of being crossed by them. Animatable. Skirt smoothing: how much of the
+  surrounding cloth moves with it.
 
 
-5. SHADING AND LIGHTING
------------------------
+5. LIGHTING
+-----------
 
-- Materials are rebuilt from the textures and the material data (bundled
-  with the add-on, or FModel's .json files if present): toon with sunlight,
-  face with soft shadow (SDF), normal map and matcap. From the game's data:
-    * Shadow color: 27 ramps, one per material or per area (skin, hair,
-      cloth...). The add-on has its own, close to the game's. To use the game's
-      exactly, in FModel save RampTexture2DArray as a texture
-      (PaperMan\MaterialMaster\Character; 27 PNGs) and import the character
-      again. They are kept in the "ST Ramps" image, inside the .blend.
-    * Matcap: only where the material's mask says, and as strong as it says.
-      Many are shared by the characters, in FModel's Characters\PBR folder: export
-      it too. With a model kept elsewhere, set the FModel folder in the preferences.
-    * Emission: only the parts the mask marks (flames, gems...).
-    * Hair highlight: the painted strands, where they face the camera.
-    * Metal and specular: from the material's textures (approximate, see section 11).
-    * Animated effects (Celestia's ribbon, Flavia's flames and sparkles, Kanami's
-      wings...): they move by themselves with the timeline.
-- Outline: inverted hull ("ST Outline" modifier). No outline on the face and
-  eyes, like in the game. Color: the base texture, darkened.
-- Lighting controls (rig bone collection "Lighting"):
-    * Rig Panel: one wheel for each of the seven colors below. The picker's
-      position sets hue and saturation and the bar, the value, as in Blender's
-      color picker and in the side panel.
-    * "ST Sun": light comes from this control toward the head and moves
-      the shadows of the body and the face.
-  They animate in the same action as the character.
-- "Lighting" section of the panel: shown while a character is selected, and
-  it changes only that one (the active one, if there are several). Its paper
-  version and the weapon it holds follow it. A loose weapon has a Lighting
-  section of its own (without the rig's wheels):
-    * Lighting Type: where the colors come from. Rig Panel: the wheels in the
-      rig. Parameter Panel: this section, and the wheels are hidden. Each one
-      keeps its own colors.
+Each character has its own lighting, independent from the others'.
+
+Colours ("Lighting" section of the panel, with the character selected):
+- Lighting Type: the colours come from the wheels on the rig (Rig Panel) or
+  from this section (Parameter Panel).
+- The wheels work like Blender's colour picker: the dot picks the hue and the
+  bar the strength.
     * Ambient: tints the whole character.
-    * Sharp Lit / Sharp Shadow: each side of the toon edge.
-    * Soft Lit / Soft Shadow: a wide gradient from light to shadow.
-    * Rim Lit / Rim Shadow: the rim light on the lit side and in the shadow. A
-      dark color darkens the rim instead.
-    * Rim Scale: strength of the rim light. The game's data gives a rim to
-      some materials only, usually a subtle one.
-    * Extra Rim: a rim for every material, not from the game (0 = off; 0.3-0.5
-      is already noticeable).
-    * Shadow Softness: edge between light and shadow, from hard (0) to soft.
-      1 = the ramp as it is.
-    * Hair Shadow: strength of the shadow the hair casts on the face (0 = off).
-    * Outline width: thickness of the outline.
-    * Outline in viewport: off, playback is faster; renders keep the outline.
-- "Fast viewport" button (top of the panel): for animating. The 3D views show
-  the flat textures, without lighting, outline, effects nor color wheels, and
-  playback is about twice as fast. Nothing is lost: colors, lights and their
-  keyframes stay, and renders don't change. Press it again to bring it all
-  back. A render of the viewport itself shows what the viewport shows.
-- Characters imported with 1.2 or earlier keep their two wheels (Light and
-  Ambient, now called Sharp Lit and Sharp Shadow) and their shading until they
-  are imported again.
-- Each character has its own sun and controls: two characters can be lit
-  differently (one indoors and one outdoors).
-- The three head empties (ST_HeadOrigin / Forward / Up) give the head's
-  orientation for the face shadow. They are disabled in the viewport to stay
-  out of the way; turn them on with the monitor icon in the Outliner.
+    * Sharp Lit / Sharp Shadow: the two sides of the cut between light and
+      shadow.
+    * Soft Lit / Soft Shadow: a gradient from light to shadow.
+    * Rim Lit / Rim Shadow: the rim light.
+- Rim Scale and Extra Rim: the strength of the rim light.
+- Shadow Softness: how sharp the cut between light and shadow is.
+- Hair Shadow: the shadow the hair casts on the face.
+- Outline width: the thickness of the outline.
+- Outline in viewport: shows or hides the outline in the viewport. Renders
+  always include it.
+
+Sun: the rig's "ST Sun" control sets where the light comes from. Moving it
+changes the shadows on the body and the face.
+
+The wheels and the sun are animated like any other control of the rig.
+
+Toon lights: Blender lights that light only their character, with the same
+cut between light and shadow, without affecting the rest of the scene.
+- Point, Spot, Area and Sun buttons: add a light of that type, 1 m in front of
+  the character and 1.5 m up, aimed at the head. Up to 4 per character.
+- Each light has a control in the rig ("Lighting" collection) to move and
+  animate it in Pose Mode.
+- Colour, power, reach (Custom Distance), cone (spots) and size and opening
+  (areas) are set in the light's properties, as with any Blender light.
+- In the panel, each light has:
+    * Parts: which parts of the character it reaches (all, hair, face, skin or
+      clothes).
+    * Shadow: darkens instead of lighting, with the light's colour.
+    * Edge: how soft the light's limit is.
+    * Delete light: deletes the light and its control.
+- The Ambient colour doesn't affect these lights.
+- If you change a light's type in its properties, press "Update" in the panel.
+
+The paper version and the weapon in the character's hand use the same
+lighting as the character, toon lights included.
+
+Fast viewport (button at the top of the panel): shows the textures without
+lighting or outline so playback runs smoother. It changes nothing in the
+character or the render; press it again to turn it off.
 
 
-6. RIG AND PHYSICS
-------------------
+6. RIG
+------
 
-- Rigify rig generated with Gacha Setup's NTE rigger (Strinova shares its
-  Bip001 skeleton).
-- Constraint-based physics, like Gacha Setup: each hair, clothes and chest
-  bone points at its child with a Damped Track and trails behind the body
-  when animating.
-- Limitation: the result depends on the frames evaluated before. Playing
-  straight through doesn't give the same as jumping to a frame, and a render
-  of single frames can differ from the viewport.
-- Head follow: the head aims at the "head-controller" control in front of
-  the face. The control follows the neck: turning the neck or the torso
-  carries the head, and moving the control aims it. Its parent can be
-  changed in the rig's panel (parent_switch). Turn it off with "Use Head
-  Controller" on the gear above the head (plate-settings).
-- Elbows and knees: chosen in the panel before importing, under "Generate
-  rig" (same for arms and legs):
-    * Rotation: rotate the IK control (upper_arm_ik, thigh_ik) to swing the
-      elbow or knee. The poles are ready but off: the limb's "Pole" switch
-      (Rigify panel) turns one on.
-    * Poles: the elbow aims back and the knee forward at pole targets 60 cm
-      away, shown in the "IK Poles" bone collection. The IK controls whose
-      rotation swings them (upper_arm_ik, thigh_ik) do nothing then, so they
-      are hidden (in "Other").
-  Either way the knee bends forward. With Rotation the pole targets are
-  hidden: show "IK Poles" (eye icon in the Bone Collections list) to move
-  them.
-- Hidden helpers: the limbs' settings bones (upper_arm_parent,
-  thigh_parent) and the automatic shoulder's helpers are in the hidden
-  "Other" collection; their settings still show in the panel.
-- Gacha Setup's automatic shoulder is off: it twisted the upper arm when
-  moving the hand. Turn it back on with "Toggle Shoulder Constraints" in
-  plate-settings.
+- Rigify rig generated with Gacha Setup.
+- Head: the head looks at the "head-controller" control in front of the face.
+  Turn it off with "Use Head Controller", on the gear above the head.
+- Elbows and knees (chosen before importing):
+    * Rotation: they bend by rotating the arm's or leg's IK control.
+    * Poles: they aim at a target that is moved separately ("IK Poles" bone
+      collection).
 
 
 7. FACE
 -------
 
-Expression controls (shape keys) are sorted into titled sections, each with
-its bone collection inside "Face":
+The expression controls are on both sides of the face, in titled blocks: on
+the left Eyes, Pupils and Brows; on the right Mouth, Lips and Head & Other.
 
-  Left of the face: Eyes, Pupils, Brows.
-  Right: Mouth, Lips, Head & Other.
-
-- Mouth: the ones that open the mouth, and the phonemes. Lips: the ones
-  that move it without opening it (smiles, corners, teeth, tongue). They are
-  told apart by measuring the model's geometry when the rig is generated.
-- Eyes, Pupils and Brows are split into "Both", "Right" and "Left".
-  Facing the character, each block sits on the side
-  of the face it moves.
-- Each control is a small bar that slides up (0 at the bottom, 1 at the top)
-  along a guide marking the minimum and maximum.
-- Blink: if the model closes each eye with its own control, "CTRL-ST
-  Blink" is added to the "Both" block of Eyes, closing both at once. Winks
-  still work.
-- Gaze: "Gaze" control in front of the face, with a target per eye
-  (Gaze.L / Gaze.R).
-- Face bones: Fragrans, Yugiri and Mara (and the eyelids of Chiyo's match
-  model) have bones in the face. They show as circles in the "Face: Bones"
-  collection. Teeth and tongue go in "Face: Inner Mouth", hidden on import.
+- Each control is a slider: pushing it up applies the expression.
+- Eyes, pupils and brows are split into Both, Right and Left.
+- Blink: "CTRL-ST Blink" closes both eyes at once.
+- Gaze: the eyes follow the "Gaze" control in front of the face.
 
 
 8. PAPER VERSION
 ----------------
 
-Each skin has a paper version (Mesh2D folder): a flat sheet with the
-character painted on it.
+The flat version of the character that each skin has (Mesh2D folder). It uses
+the same rig and lighting as the 3D model, and can be imported with it or
+later.
 
-- With "Include paper version" (ticked by default) it is imported along
-  with the 3D model. It can also be imported later: if the
-  rigged 3D character is already in the scene, it joins it.
-- The same rig moves it and it uses the same lighting.
-- The panel's "Paper version" button (the rig's st_paper property) switches
-  between the two in a single frame. With a keyframe on each state the swap
-  is instant. The game hides it with the animation (a spin, opening the
-  arms): it's best to swap in the middle of a movement.
-- Without its 3D character in the scene, the paper version is imported on
-  its own, without a rig.
+The "Paper version" button switches between the two versions. Animatable.
 
 
-9. ACCESSORIES (MASKS, HATS)
-----------------------------
+9. ACCESSORIES
+--------------
 
-Each accessory has a bone in the "Accessories" collection (a
-small mask drawn in front of the piece). It's a child of the head: it follows
-the character, but can be moved, rotated or scaled to 0. It also has a
-"Show <accessory>" switch in the panel that hides it, with its outline, in
-the viewport and the render.
-
-- Masks with their own bone (Fragrans, Kanami S211-S215, MoBai S206-S210,
-  Eika S111): the control is created automatically.
-- Eika's masks (S001, S101, S103, S106, S107...): the "ACC-Mask" control
-  is created automatically.
-- Other accessories (most hats) share the head's or the hair's weights and
-  have no bone of their own: they move with them.
+Accessories with their own control ("Accessories" collection) can be moved,
+rotated or hidden with their "Show" switch in the panel. Those without a
+control of their own move with the head or the hair.
 
 
 10. WEAPONS
 -----------
 
-Weapons are imported separately, with the "Import weapon" button in the
-panel's "Weapons" section. Importing a character never brings its weapon.
+They are imported separately, with "Import weapon" in the panel's "Weapons"
+section.
 
-- Each weapon skin is several pieces: the body, its sight and sometimes a
-  pendant, each also in a lobby version.
-- Pick the weapon's body (or the skin's folder, without picking a file) and
-  it comes in assembled: the sight and the pendant hang from their bones
-  (Sight, Pendant) and follow the weapon. If the skin has no sight of its
-  own, it uses the base weapon's.
-- In the file browser's options, "Include sight" decides whether the sight
-  comes in or only the body.
-- If you pick any other piece (a sight, a pendant, a loose lobby version),
-  only that piece is imported.
-- Accepts .uemodel and .fbx. Each weapon goes into its own "Weapon <name>"
-  collection and doesn't touch the characters in the scene.
-- With "Apply Toon Shading" checked, the weapon gets the add-on's toon: the
-  same light and shadow as the characters, a matcap shine where the weapon
-  is polished metal, and its outline. Sight lenses become translucent glass.
-- Lighting: each weapon comes with its own sun and its own settings in the
-  Lighting section, so it works as a prop. Connected to a character it takes
-  that character's light, and disconnecting it brings back its own.
-- Textures are looked up in FModel's SkinAssets folder: next to the model if
-  it comes from FModel. For a weapon kept elsewhere (an .fbx), like a
-  character: in its own folder and the folders above it (the nearest one
-  holding its textures); if they aren't there, in the "FModel export folder"
-  of the add-on's preferences (Edit > Preferences > Add-ons > Strinova Toon
-  Setup). It fills itself in the first time you import anything from FModel's
-  export; you can also set it by hand. If you export missing textures with
-  FModel while Blender is open, importing the weapon again finds them (no
-  need to restart Blender).
-- Outline width: in the Weapons section, with the weapon selected.
-- Weapon controls ("Weapon" bone collection):
-    * Yellow frame (Root): moves and rotates the whole weapon.
-    * Light blue circles: the moving parts, like the magazine (Magazine),
-      bolt (Pull), suppressor (Suppressor), foregrip (Foregrip) or the
-      katana's blade.
-    * Pink circles: the sight and the pendant.
-  The game's reference points (muzzle, shell ejection, aiming camera...)
-  are in the hidden "Sockets" collection.
-- Connect weapon: select the weapon and press "Connect weapon" in the
-  Weapons section. The cursor turns into an eyedropper: click the character
-  in the viewport (Esc or right click cancels; you can move the view
-  meanwhile). The weapon goes to their right hand and also takes that
-  character's light. Once connected, the panel shows who it's connected to,
-  the controls for both hands, and "Disconnect weapon", which releases it
-  and puts it back where it was before connecting.
-  The "Right hand (trigger)" switch lets go of it or takes it again
-  (animatable). Connected, the weapon follows the right hand, with the grip
-  in the palm, the barrel along the fingers and the top toward the thumb.
-  Off, the weapon goes back to where it was.
-  If the right arm was at rest, connecting puts it in the game's rest pose
-  ("low ready"): the grip at the right side of the waist, the stock by the
-  ribs and the barrel forward and down, crossing to the left. An arm already
-  posed is left alone.
-  To adjust the grip use the weapon's Root control (yellow frame), don't
-  move the weapon object: while connected, moving the object adds to the
-  grip and pulls it out of the hand.
-- Left hand: every weapon has the green "ST Grip" control, a ring under
-  the barrel that slides along the weapon (only in that direction, along the
-  green guide marking its travel) and sticks to the underside of the weapon.
-  With the weapon connected and selected, "Connect left hand" switches the
-  left arm to IK, puts the hand on the grip (palm on it, fingers along the
-  barrel, thumb up) and hooks it on:
-    * Sliding the grip (G) carries the hand along the weapon.
-    * The left hand control still adjusts how it rests (move or turn it a
-      little), without letting go of the weapon.
-    * The "Left hand (grip)" switch lets go of it or takes it (animatable).
-  If the grip is farther than the arm can reach, the hand falls short: move
-  the grip closer to the handle or the weapon closer to the body.
+- Pick the weapon's body or its skin's folder: the weapon comes in assembled,
+  with all its parts. "Include sight" (file browser options) decides whether
+  the sight is imported.
+- Each weapon has its own lighting while it is loose.
+- Controls: the yellow frame moves the whole weapon; the light blue circles,
+  its moving parts; the pink ones, the sight and the pendant.
+- Connect weapon: select the weapon, press "Connect weapon" and click on the
+  character. The weapon goes to its right hand and takes its lighting. Adjust
+  the grip with the yellow frame.
+- Connect left hand: the left hand holds the weapon and follows the weapon's
+  green ring.
+- Each hand's switch lets go of or takes the weapon (animatable).
+  "Disconnect weapon" puts it back where it was.
+- If the weapon's textures aren't next to the model, set FModel's export
+  folder in the add-on's preferences.
 
 
 11. KNOWN LIMITATIONS
 ---------------------
 
-- Without the game's ramps (section 5) shadow colors are close, not exact.
-  Weapons keep a fixed tint.
-- The game's rim light formula isn't in its data: it is read from the
-  parameters' names and may not match every skin.
-- The game's specular formula isn't in its data, so metal and shiny
-  materials use a generic highlight, and reflect a generic sky and ground.
-- Hair shadow on the face: in EEVEE only hair that is in view casts it, and its
-  edge can look a little noisy with few samples.
-- Animated effects resemble the game's, they aren't exact, and the ribbon doesn't
-  wave. The game's textures for them are in FModel's PaperMan\Effects folder;
-  without them (or without the FModel folder in the preferences) the add-on uses
-  its own, less alike.
-- Characters already in a scene keep their shading until imported again.
-- The outline is an instance: converting the mesh (Convert to Mesh) or exporting it
-  leaves it out.
-- A weapon imported with 1.3 or earlier keeps the light it had. Connecting and
-  disconnecting it, or importing it again, gives it its own.
-- A weapon's sun starts at the scene's origin: only its rotation matters. A
-  copy made with Shift+D shares the original's sun.
-- A connected weapon keeps the character's light even while its right hand
-  switch is off.
-- An .fbx exported with tools other than Blender may come with another
-  scale or with the bone axes changed.
-- Physics doesn't react to moving the root bone or to lifting the legs.
-- Skirt collision isn't a cloth simulation: the cloth doesn't fold, and in
-  extreme poses some clipping can remain. It only reaches the thighs.
+- Colours and effects are close to the game's, but not exact. For the exact
+  shadows, export the game's ramps in FModel
+  (PaperMan\MaterialMaster\Character, RampTexture2DArray as a texture) and
+  import the character again.
+- Characters already imported keep their shading until imported again.
+- Physics depends on the previous frames: a render of single frames can look
+  different from playback.
+- Skirt collision isn't a cloth simulation: in extreme poses some crossings
+  can remain, especially on skirts with several layers.
+- Toon lights cast no shadows.
+- The outline isn't included when converting the mesh (Convert to Mesh) or
+  exporting it.
+- An .fbx exported with other tools can come with another scale.
 
 
 12. FOR DEVELOPERS
@@ -395,10 +212,11 @@ Modules (strinova_toon folder):
   shading.py    Toon materials, sun and head empties, lighting settings and
                 wheels, and outline.
   viewport.py   Fast viewport switch.
-  effects.py    Animated effect materials (ribbons, flames, sparkles).
+  effects.py    Animated effect materials.
   own_textures.py  The add-on's own textures for them.
   rig.py        Rig with Gacha Setup, fixes on top of it, and physics.
   skirt.py      Skirt collision with the thighs.
+  toonlights.py Toon lights: Blender lights for their character only.
   face.py       Face sections, gaze, blink and face bones.
   paper.py      Paper version and the 3D / paper switch.
   accessory.py  Accessory bones and switches.
