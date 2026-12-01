@@ -200,6 +200,29 @@ ES = {
     "Only the clothes and the rest": "Solo la ropa y lo demás",
     "Darkens instead of lighting: its colour tints what it reaches":
         "Oscurece en vez de iluminar: su color tiñe lo que alcanza",
+    # updates
+    "Updates": "Actualizaciones",
+    "Check for updates at startup": "Buscar actualizaciones al iniciar",
+    "Once a day, when Blender starts, looks on GitHub for a newer release (only if Blender may go online)":
+        "Una vez al día, al abrir Blender, busca en GitHub una versión más nueva (solo si Blender puede conectarse)",
+    "Check for updates": "Buscar actualizaciones",
+    "Looks for a newer release of the add-on on GitHub": "Busca en GitHub una versión más nueva del add-on",
+    "Install update": "Instalar actualización",
+    "Downloads the latest release and installs it over this version. Restart Blender afterwards":
+        "Descarga la última versión y la instala sobre esta. Después reinicia Blender",
+    "Checking...": "Buscando...",
+    "Version {} available (you have {})": "Versión {} disponible (tienes la {})",
+    "Up to date ({})": "Al día ({})",
+    "Version {}": "Versión {}",
+    "Couldn't check: {}": "No se pudo comprobar: {}",
+    "Updated to {}: restart Blender": "Actualizado a la {}: reinicia Blender",
+    "Update {} available: see the add-on's preferences": "Actualización {} disponible: mira las preferencias del add-on",
+    "Development copy: update it with git": "Copia de desarrollo: actualízala con git",
+    "This is a development copy (linked to a git repository): update it with git":
+        "Es una copia de desarrollo (enlazada a un repositorio git): actualízala con git",
+    "The downloaded file isn't a Strinova Toon Setup release": "El archivo descargado no es una versión de Strinova Toon Setup",
+    "Blender isn't allowed to go online (Preferences > System > Network)":
+        "Blender no tiene permitido conectarse (Preferencias > Sistema > Red)",
     "How soft the edge where it stops reaching is (its distance, its cone, its beam)":
         "Lo suave que es el borde donde deja de llegar (su distancia, su cono, su haz)",
 }

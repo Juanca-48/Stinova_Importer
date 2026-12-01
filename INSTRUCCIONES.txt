@@ -33,6 +33,13 @@ English guide: INSTRUCTIONS.txt.
   2. En Blender: Edit > Preferences > Add-ons > Install from Disk, elige el zip.
   3. Activa "Strinova Toon Setup" y "Gacha Setup".
 
+Actualizaciones: en las preferencias del add-on (Edit > Preferences >
+Add-ons > Strinova Toon Setup), "Buscar actualizaciones" comprueba si hay una
+versión nueva en GitHub e "Instalar actualización" la instala; después hay que
+reiniciar Blender. Con "Buscar actualizaciones al iniciar" lo comprueba solo,
+una vez al día. Necesita que Blender pueda conectarse a internet
+(Preferences > System > Network).
+
 
 3. IMPORTAR UN PERSONAJE
 ------------------------
@@ -219,6 +226,7 @@ Módulos (carpeta strinova_toon):
   rig.py        Rig con Gacha Setup, arreglos sobre él y física.
   skirt.py      Colisión de la falda con los muslos.
   toonlights.py Luces toon: luces de Blender solo para su personaje.
+  updater.py    Buscar e instalar versiones nuevas desde GitHub.
   face.py       Secciones de la cara, mirada, parpadeo y huesos faciales.
   paper.py      Versión de papel y el cambio 3D / papel.
   accessory.py  Huesos e interruptores de accesorios.

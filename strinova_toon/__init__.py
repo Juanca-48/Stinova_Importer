@@ -13,9 +13,9 @@ bl_info = {
 # Strinova (PaperMan) character setup, one module per concern: see the module list in INSTRUCCIONES.txt.
 if "bpy" in locals():  # add-on reload: refresh the submodules too (import_module also loads new ones)
     import importlib
-    for _n in ("common", "i18n", "shading", "own_textures", "effects", "face", "accessory", "skirt", "rig", "paper", "importer", "weapon", "migrate", "viewport", "toonlights"):
+    for _n in ("common", "i18n", "shading", "own_textures", "effects", "face", "accessory", "skirt", "rig", "paper", "importer", "weapon", "migrate", "viewport", "toonlights", "updater"):
         importlib.reload(importlib.import_module(f".{_n}", __package__))
-from . import common, i18n, shading, face, accessory, skirt, rig, paper, importer, weapon, migrate, viewport, toonlights
+from . import common, i18n, shading, face, accessory, skirt, rig, paper, importer, weapon, migrate, viewport, toonlights, updater
 import bpy
 
 
@@ -28,6 +28,7 @@ class STRINOVA_PT_panel(bpy.types.Panel):
     def draw(self, context):
         col = self.layout.column()
         # for animating: renders don't change
+        updater.notice(col)
         col.prop(context.scene, "strinova_fast_viewport", toggle=True, icon="PLAY")
         col.label(text="Root folder:")
         col.prop(context.scene, "strinova_char_dir", text="")
@@ -160,11 +161,17 @@ class STRINOVA_AddonPreferences(bpy.types.AddonPreferences):
                     "Filled in by itself the first time you import from it. Used when a model elsewhere (an .fbx, a "
                     "weapon) has no textures near it")
 
+    auto_check_updates: bpy.props.BoolProperty(
+        name="Check for updates at startup", default=True,
+        description="Once a day, when Blender starts, looks on GitHub for a newer release (only if Blender may go online)")
+    last_update_check: bpy.props.FloatProperty(options={"HIDDEN"})
+
     def draw(self, context):
         self.layout.prop(self, "fmodel_dir")
+        updater.draw(self.layout, self)
 
 
-classes = importer.classes + weapon.classes + shading.classes + rig.classes + toonlights.classes + (STRINOVA_PT_panel, STRINOVA_PT_lighting, STRINOVA_AddonPreferences)
+classes = importer.classes + weapon.classes + shading.classes + rig.classes + toonlights.classes + updater.classes + (STRINOVA_PT_panel, STRINOVA_PT_lighting, STRINOVA_AddonPreferences)
 
 
 def register():
@@ -173,6 +180,10 @@ def register():
     for c in classes:
         bpy.utils.register_class(c)
     toonlights.register_props()
+    def startup_check():  # the preferences are read when it runs: at register they may not be loaded yet
+        entry = bpy.context.preferences.addons.get(__name__)
+        return updater.startup(entry.preferences if entry else None)
+    bpy.app.timers.register(startup_check, first_interval=3.0)
     bpy.types.Scene.strinova_do_shading = bpy.props.BoolProperty(
         name="Apply Toon Shading", default=True, description="Toon materials, lighting and outline on import")
     bpy.types.Scene.strinova_do_rig = bpy.props.BoolProperty(
