@@ -111,6 +111,8 @@ ES = {
     "Hair inertia": "Inercia pelo",
     "Bangs inertia": "Inercia flequillo",
     "Clothes inertia": "Inercia ropa",
+    "Skirt collision": "Colisión de falda",
+    "Skirt smoothing": "Suavizado de falda",
     "Chest inertia": "Inercia pecho",
     "{}: how much it lags and drags when animating": "{}: cuánto se retrasa y arrastra al animar",
     "Turns hair, clothes and chest physics on": "Activa la física de pelo, ropa y pecho",
@@ -177,6 +179,52 @@ ES = {
     "The character's left hand goes to the weapon's grip": "La mano izquierda del personaje va al agarre del arma",
     "Could not create the grip on this weapon": "No se pudo crear el agarre en esta arma",
     "Left hand of {} on the grip of {}": "Mano izquierda de {} en el agarre de {}",
+    # toon lights
+    "Toon Lights": "Luces toon",
+    "Add toon light": "Añadir luz toon",
+    "Adds a light that lights only this character, with the toon cut (the set is lit with ordinary lights)":
+        "Añade una luz que ilumina solo a este personaje, con el corte toon (el escenario se ilumina con luces normales)",
+    "Toon light": "Luz toon",
+    "Selects, updates or deletes this toon light": "Selecciona, actualiza o borra esta luz toon",
+    "Update": "Actualizar",
+    "Delete light": "Eliminar luz",
+    "Select a character with toon shading": "Selecciona un personaje con toon shading",
+    "Up to {} toon lights per character": "Hasta {} luces toon por personaje",
+    "Parts": "Partes",
+    "Which parts of the character this toon light reaches": "A qué partes del personaje llega esta luz toon",
+    "The whole character": "Todo el personaje",
+    "Only the hair": "Solo el pelo",
+    "Only the face": "Solo la cara",
+    "Only the skin": "Solo la piel",
+    "Clothes": "Ropa",
+    "Only the clothes and the rest": "Solo la ropa y lo demás",
+    "Darkens instead of lighting: its colour tints what it reaches":
+        "Oscurece en vez de iluminar: su color tiñe lo que alcanza",
+    # updates
+    "Updates": "Actualizaciones",
+    "Check for updates at startup": "Buscar actualizaciones al iniciar",
+    "Once a day, when Blender starts, looks on GitHub for a newer release (only if Blender may go online)":
+        "Una vez al día, al abrir Blender, busca en GitHub una versión más nueva (solo si Blender puede conectarse)",
+    "Check for updates": "Buscar actualizaciones",
+    "Looks for a newer release of the add-on on GitHub": "Busca en GitHub una versión más nueva del add-on",
+    "Install update": "Instalar actualización",
+    "Downloads the latest release and installs it over this version. Restart Blender afterwards":
+        "Descarga la última versión y la instala sobre esta. Después reinicia Blender",
+    "Checking...": "Buscando...",
+    "Version {} available (you have {})": "Versión {} disponible (tienes la {})",
+    "Up to date ({})": "Al día ({})",
+    "Version {}": "Versión {}",
+    "Couldn't check: {}": "No se pudo comprobar: {}",
+    "Updated to {}: restart Blender": "Actualizado a la {}: reinicia Blender",
+    "Update {} available: see the add-on's preferences": "Actualización {} disponible: mira las preferencias del add-on",
+    "Development copy: update it with git": "Copia de desarrollo: actualízala con git",
+    "This is a development copy (linked to a git repository): update it with git":
+        "Es una copia de desarrollo (enlazada a un repositorio git): actualízala con git",
+    "The downloaded file isn't a Strinova Toon Setup release": "El archivo descargado no es una versión de Strinova Toon Setup",
+    "Blender isn't allowed to go online (Preferences > System > Network)":
+        "Blender no tiene permitido conectarse (Preferencias > Sistema > Red)",
+    "How soft the edge where it stops reaching is (its distance, its cone, its beam)":
+        "Lo suave que es el borde donde deja de llegar (su distancia, su cono, su haz)",
 }
 
 # operator labels are looked up in the "Operator" context, everything else in the default one.

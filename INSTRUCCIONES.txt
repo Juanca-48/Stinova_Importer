@@ -3,61 +3,44 @@ STRINOVA TOON SETUP - GUÍA DE USO
 
 Add-on de Blender para importar personajes de Strinova y dejarlos listos:
 toon shading, iluminación, rig con controles de cara y física de pelo y ropa.
+Funciona con .uemodel y con .fbx.
 
-Compatible con los dos formatos de modelo: .uemodel y .fbx.
-
-Idioma: el panel sale en español si Blender tiene la interfaz en español
-(Edit > Preferences > Interface > Translation); si no, en inglés.
-Lo que el add-on crea dentro de la escena (colecciones de huesos, controles,
-colecciones) tiene nombres en inglés. Las escenas hechas con versiones
-anteriores a la 1.1.1, que usaban nombres en español, se renombran solas al
-abrirlas.
+El panel sale en español si Blender tiene la interfaz en español
+(Edit > Preferences > Interface > Translation). Lo que el add-on crea en la
+escena (controles, colecciones) tiene nombres en inglés.
 English guide: INSTRUCTIONS.txt.
+
+Video tutorial (en inglés): https://youtu.be/VxEE8AULq78
 
 
 1. REQUISITOS
 -------------
 
 - Blender 5.2 o 5.3.
-- Gacha Setup (add-on "setup_wizard"): obligatorio para generar el rig.
+- Gacha Setup (add-on "setup_wizard"), para el rig:
   https://github.com/PaoloESAN/gacha-setup/releases
-- UEFormat v10 o superior: solo para importar archivos .uemodel.
-  Con .fbx no hace falta.
+- UEFormat v10 o superior, solo para importar .uemodel:
   https://github.com/h4lfheart/UEFormat
-- Para el toon shading, las texturas (.png) con los nombres de archivo del
-  juego, junto al modelo o en una carpeta por encima de él (por ejemplo la
-  exportación de FModel, ...\Kanami\ con sus skins dentro). El add-on las
-  encuentra solo. Los datos de cada material, de personajes y armas (qué
-  textura va en cada canal, brillo, transparencia...), ya vienen incluidos
-  en el add-on (strinova_toon\materials.json), así que no hacen falta los
-  .json de FModel.
-  Si la carpeta sí trae los .json, se usan esos (por si son más nuevos).
-  El modelo puede venir de otra fuente; sin las texturas, el importador, el
-  rig y la cara funcionan igual, pero los materiales quedan como vienen.
+- Las texturas del personaje (.png con los nombres del juego), junto al modelo
+  o en una carpeta por encima, como las exporta FModel. Sin ellas el rig y la
+  cara funcionan, pero los materiales quedan como vienen.
 
 
 2. INSTALACIÓN
 --------------
 
-Instalación normal:
   1. En GitHub, en la sección Releases (columna derecha del repositorio),
      descarga el archivo strinova_toon-vX.Y.Z.zip de la última versión.
      No lo descomprimas.
-  2. (Para la versión en desarrollo, sin release: botón verde "Code >
-     Download ZIP", descomprímelo y comprime la carpeta "strinova_toon" sola
-     en un zip.)
-  3. En Blender: Edit > Preferences > Add-ons > Install from Disk, elige el zip.
-  4. Activa "Strinova Toon Setup" y "Gacha Setup".
+  2. En Blender: Edit > Preferences > Add-ons > Install from Disk, elige el zip.
+  3. Activa "Strinova Toon Setup" y "Gacha Setup".
 
-Para desarrollar (Blender carga el add-on directamente desde el repositorio):
-  Cierra Blender y en PowerShell ejecuta:
-
-    New-Item -ItemType Junction `
-      -Path "$env:APPDATA\Blender Foundation\Blender\5.2\scripts\addons\strinova_toon" `
-      -Target "<ruta del repositorio>\strinova_toon"
-
-  Luego actívalo en Preferences > Add-ons. Cada cambio se ve al reiniciar
-  Blender o al recargar el add-on.
+Actualizaciones: en las preferencias del add-on (Edit > Preferences >
+Add-ons > Strinova Toon Setup), "Buscar actualizaciones" comprueba si hay una
+versión nueva en GitHub e "Instalar actualización" la instala; después hay que
+reiniciar Blender. Con "Buscar actualizaciones al iniciar" lo comprueba solo,
+una vez al día. Necesita que Blender pueda conectarse a internet
+(Preferences > System > Network).
 
 
 3. IMPORTAR UN PERSONAJE
@@ -65,331 +48,170 @@ Para desarrollar (Blender carga el add-on directamente desde el repositorio):
 
 El panel está en el viewport 3D, pestaña "Strinova" (tecla N).
 
-- "Importar personaje" acepta:
-    * un archivo .uemodel o .fbx, o
-    * la carpeta de una skin: entra en ella sin elegir archivo y pulsa
-      Importar. Toma su modelo 3D (el de lobby si lo hay, porque trae las
-      expresiones) y su versión de papel, y los importa juntos.
-- Casillas debajo del botón:
+- "Importar personaje": elige un .uemodel o .fbx, o entra en la carpeta de una
+  skin y pulsa Importar sin elegir archivo. Desde la carpeta toma el modelo de
+  lobby, que es el que trae las expresiones.
+- Casillas:
     * Aplicar Toon Shading: materiales, iluminación y contorno.
-    * Generar rig: rig con Gacha Setup, controles de cara y física.
-      Debajo, el método de IK de brazos y piernas: Rotación o Poles (ver 6).
-    * Incluir versión de papel: trae también la versión de papel de la skin.
-- "Carpeta raíz": de dónde se toman las texturas (y los .json de
-  FModel). Se rellena sola al importar, no hace falta ponerla antes:
-    * desde la exportación de FModel, es la carpeta del personaje
-      (...\Characters\<Nombre>);
-    * en cualquier otro sitio (un .fbx, otra exportación), el add-on busca
-      las texturas del modelo primero en su propia carpeta y luego en las
-      carpetas de encima (hasta 7 niveles), y se queda con la más cercana
-      que las tenga.
-  Solo si no están cerca del modelo busca el personaje en la exportación de
-  FModel (la "Carpeta de exportación de FModel" de las preferencias del
-  add-on) o usa la carpeta que ya tenga el panel: ponle la carpeta con las
-  texturas y vuelve a importar.
-  La búsqueda nunca recorre un disco entero ni carpetas muy grandes (tu
-  carpeta de usuario, por ejemplo), así que deja las texturas cerca del modelo.
-- Todo lo importado queda en una colección "<Personaje> <Skin>", por ejemplo
-  "Flavia S001" o "Kanami Ruiseñor" (sacado de las carpetas del modelo
-  .../<Personaje>/<Skin>/Mesh3D/...; un archivo suelto usa su propio nombre).
-
-Qué modelo usar: cada skin trae el modelo de partida (Mesh3D) y el de lobby
-(Mesh3DLobby). Casi siempre solo el de lobby trae las expresiones de la cara.
+    * Generar rig: rig, controles de cara y física. Debajo se elige cómo se
+      doblan codos y rodillas: Rotación o Poles (ver 6).
+    * Incluir versión de papel: importa también la versión de papel.
+- "Carpeta raíz": se rellena sola con la carpeta donde están las texturas. Si
+  el add-on no las encuentra, pon aquí esa carpeta y vuelve a importar.
+- Todo lo importado queda en una colección con el nombre del personaje y la
+  skin.
 
 
 4. PANEL DEL PERSONAJE
 ----------------------
 
-Con el personaje (malla o rig) seleccionado, el panel muestra una sección
-desplegable con su nombre:
+Con el personaje seleccionado, el panel muestra su sección:
 
-- Versión de papel: cambia entre el modelo 3D y el de papel (ver punto 8).
-- Mostrar <accesorio>: muestra u oculta cada accesorio (ver punto 9).
-- Física: activa o desactiva la física al instante. Se puede animar.
-- Inercia pelo / flequillo / ropa / pecho: cuánto se retrasan y arrastran.
-  Valores iniciales: 0.56 / 0.28 / 0.32 / 0.20. El flequillo y los mechones
-  delanteros se mueven la mitad que el pelo de atrás.
-
-Estos valores son propiedades de cada rig: cada personaje tiene los suyos.
-También están en Object Properties > Custom Properties del rig.
+- Versión de papel: cambia entre el modelo 3D y el de papel (ver 8).
+- Mostrar <accesorio>: muestra u oculta cada accesorio (ver 9).
+- Física: enciende o apaga la física de pelo, ropa y pecho. Se puede animar.
+- Inercia de pelo, flequillo, ropa y pecho: cuánto se retrasa cada parte al
+  moverse.
+- Colisión de falda: la tela de la falda se aparta de las piernas al moverlas,
+  en vez de atravesarlas. Se puede animar. Suavizado de falda: cuánta tela de
+  alrededor se mueve con ella.
 
 
-5. SHADING E ILUMINACIÓN
-------------------------
+5. ILUMINACIÓN
+--------------
 
-- Los materiales se reconstruyen con las texturas y los datos de material
-  (incluidos en el add-on, o los .json de FModel si están): toon con luz
-  del sol, cara con sombra suave (SDF), normal map y matcap. De los datos
-  del juego:
-    * Color de la sombra: 27 rampas, una por material o por zona (piel, pelo,
-      tela...). El add-on trae las suyas, parecidas a las del juego. Para usar
-      las del juego exactas, en FModel guarda RampTexture2DArray como textura
-      (PaperMan\MaterialMaster\Character; 27 PNG) y vuelve a importar el
-      personaje. Van en la imagen "ST Ramps", dentro del .blend.
-    * Matcap: solo donde marca la máscara del material, y con esa fuerza. Muchos
-      son compartidos entre personajes, en la carpeta Characters\PBR de FModel:
-      expórtala también. Con un modelo guardado en otro sitio, pon la carpeta de
-      FModel en las preferencias.
-    * Emisión: solo las partes que marca la máscara (llamas, gemas...).
-    * Brillo del pelo: los mechones pintados, donde miran a la cámara.
-    * Metal y especular: de las texturas del material (aproximado, ver sección 11).
-    * Efectos animados (la cinta de Celestia, las llamas y destellos de Flavia,
-      las alas de Kanami...): se mueven solos con la línea de tiempo.
-- Contorno: casco invertido (modificador "ST Outline"). Sin contorno en cara
-  y ojos, como en el juego. Color: la textura base oscurecida.
-- Controles de iluminación (colección de huesos "Lighting" del rig):
-    * Panel del rig: una rueda para cada uno de los siete colores de abajo. La
-      posición del selector da el tono y la saturación, y la barra, el valor, como
-      en el selector de color de Blender y en el panel lateral.
-    * "ST Sun" (sol): la luz llega desde este control hacia la cabeza y mueve las
-      sombras del cuerpo y de la cara.
-  Se animan en la misma acción que el personaje.
-- Sección "Iluminación" del panel: aparece con un personaje seleccionado y
-  solo cambia ese (el activo, si hay varios). Su versión de papel y el arma que
-  lleva lo siguen. Un arma suelta tiene su propia sección Iluminación (sin las
-  ruedas del rig):
-    * Tipo de iluminación: de dónde salen los colores. Panel del rig: las
-      ruedas del rig. Panel de parámetros: esta sección, y las ruedas se
-      ocultan. Cada uno guarda sus propios colores.
-    * Ambiente: tiñe el personaje entero.
-    * Luz dura / Sombra dura: cada lado del corte toon.
-    * Luz suave / Sombra suave: un degradado ancho de la luz a la sombra.
-    * Borde iluminado / Borde en sombra: la luz de borde (rim) en el lado
-      iluminado y en la sombra. Un color oscuro oscurece el borde.
-    * Intensidad del borde: fuerza de la luz de borde. Los datos del juego solo
-      la dan a algunos materiales, y suele ser sutil.
-    * Borde extra: un borde para todos los materiales, que no viene del juego
-      (0 = apagado; con 0.3-0.5 ya se nota).
-    * Suavidad de la sombra: corte entre luz y sombra, de duro (0) a suave.
-      1 = la rampa tal cual.
-    * Sombra del pelo: fuerza de la sombra del pelo en la cara (0 = apagada).
-    * Grosor contorno: grosor de la línea del contorno.
-    * Contorno en el viewport: apagado, la reproducción va más rápida; los
-      renders conservan el contorno.
-  En la escena las ruedas llevan el nombre en inglés: Ambient, Sharp Lit, Sharp
-  Shadow, Soft Lit, Soft Shadow, Rim Lit y Rim Shadow.
-- Botón "Viewport rápido" (arriba del panel): para animar. Las vistas 3D
-  muestran las texturas planas, sin iluminación, contorno, efectos ni ruedas de
-  color, y la reproducción va alrededor del doble de rápida. No se pierde nada:
-  los colores, las luces y sus keyframes se conservan, y los renders no
-  cambian. Púlsalo otra vez para recuperarlo todo. Un render del propio
-  viewport muestra lo que se ve en él.
-- Los personajes importados con la 1.2 o anterior conservan sus dos ruedas
-  (Light y Ambient, ahora Sharp Lit y Sharp Shadow) y su shading hasta volver a
-  importarlos.
-- Cada personaje tiene su propio sol y sus controles: dos personajes pueden
-  estar iluminados distinto (uno en interior y otro en exterior).
-- Los tres empties de la cabeza (ST_HeadOrigin / Forward / Up) dan la
-  orientación de la cabeza para la sombra de la cara. Están desactivados en
-  el viewport para no estorbar; se activan con el icono del monitor en el
-  Outliner.
+Cada personaje tiene su propia iluminación, independiente de la de los demás.
+
+Colores (sección "Iluminación" del panel, con el personaje seleccionado):
+- Tipo de iluminación: los colores se toman de las ruedas del rig (Panel del
+  rig) o de esta sección (Panel de parámetros).
+- Las ruedas funcionan como el selector de color de Blender: el punto elige el
+  tono y la barra la intensidad.
+    * Ambiente: tiñe todo el personaje.
+    * Luz dura / Sombra dura: los dos lados del corte entre luz y sombra.
+    * Luz suave / Sombra suave: un degradado de la luz a la sombra.
+    * Borde iluminado / Borde en sombra: la luz de borde.
+- Intensidad del borde y Borde extra: la fuerza de la luz de borde.
+- Suavidad de la sombra: lo marcado que es el corte entre luz y sombra.
+- Sombra del pelo: la sombra que el pelo proyecta en la cara.
+- Grosor contorno: el grosor de la línea de contorno.
+- Contorno en el viewport: muestra u oculta el contorno en el viewport. El
+  render siempre lo incluye.
+
+Sol: el control "ST Sun" del rig marca de dónde viene la luz. Moverlo cambia
+las sombras del cuerpo y de la cara.
+
+Las ruedas y el sol se animan como cualquier otro control del rig.
+
+Luces toon: luces de Blender que iluminan solo a su personaje, con el mismo
+corte entre luz y sombra, sin afectar al resto de la escena.
+- Botones Punto, Foco, Área y Sol: añaden una luz de ese tipo, 1 m por delante
+  del personaje y a 1,5 m de altura, apuntando a la cabeza. Hasta 4 por
+  personaje.
+- Cada luz tiene un control en el rig (colección "Lighting") para moverla y
+  animarla en Pose Mode.
+- Color y potencia están en el panel y en las propiedades de la luz; alcance
+  (Custom Distance), cono (focos) y tamaño y apertura (áreas), en las
+  propiedades de la luz, como en cualquier luz de Blender.
+- En el panel, cada luz tiene:
+    * Partes: a qué partes del personaje llega (todo, pelo, cara, piel o ropa).
+    * Sombra: oscurece en lugar de iluminar, con el color de la luz.
+    * Borde: lo suave que es el límite de la luz.
+    * Eliminar luz: borra la luz y su control.
+- El color Ambiente no afecta a estas luces.
+- Si cambias el tipo de una luz en sus propiedades, pulsa "Actualizar" en el
+  panel.
+
+La versión de papel y el arma que el personaje tiene en la mano usan la misma
+iluminación que el personaje, luces toon incluidas.
+
+Viewport rápido (botón arriba del panel): muestra las texturas sin iluminación
+ni contorno para que la reproducción sea más fluida. No cambia nada del
+personaje ni del render; se desactiva pulsándolo otra vez.
 
 
-6. RIG Y FÍSICA
----------------
+6. RIG
+------
 
-- Rig Rigify generado con el rigger NTE de Gacha Setup (Strinova comparte
-  su esqueleto Bip001).
-- Física por constraints, como Gacha Setup: cada hueso de pelo, ropa y pecho
-  apunta a su hijo con un Damped Track, y al animar se queda atrás del cuerpo.
-- Limitación: el resultado depende de los fotogramas evaluados antes.
-  Reproducir de corrido no da lo mismo que saltar a un fotograma, y un render
-  de fotogramas sueltos puede diferir del viewport.
-- Seguidor de cabeza: la cabeza apunta al control "head-controller" delante
-  de la cara. El control sigue al cuello: girar el cuello o el torso lleva
-  la cabeza, y mover el control la orienta. Su padre se cambia en el panel
-  del rig (parent_switch). Se apaga con "Use Head Controller" en el
-  engranaje sobre la cabeza (plate-settings).
-- Codos y rodillas: se elige en el panel antes de importar, debajo de
-  "Generar rig" (igual para brazos y piernas):
-    * Rotación: rota el control IK (upper_arm_ik, thigh_ik) para girar el
-      codo o la rodilla. Los poles quedan preparados pero apagados: el
-      interruptor "Pole" del miembro (panel de Rigify) enciende uno.
-    * Poles: el codo apunta hacia atrás y la rodilla hacia delante, a
-      objetivos de pole a 60 cm, visibles en la colección de huesos "IK
-      Poles". Los controles IK cuya rotación los gira (upper_arm_ik,
-      thigh_ik) no hacen nada entonces, así que se ocultan (en "Other").
-  En los dos casos la rodilla dobla hacia delante. Con Rotación los
-  objetivos de pole están ocultos: muestra "IK Poles" (icono del ojo en la
-  lista de Bone Collections) para moverlos.
-- Huesos auxiliares ocultos: los de ajustes de cada miembro
-  (upper_arm_parent, thigh_parent) y los del hombro automático están en la
-  colección oculta "Other"; sus ajustes siguen apareciendo en el panel.
-- El hombro automático de Gacha Setup está apagado: retorcía el brazo
-  superior al mover la mano. Se vuelve a encender con "Toggle Shoulder
-  Constraints" en plate-settings.
+- Rig Rigify generado con Gacha Setup.
+- Cabeza: la cabeza mira hacia el control "head-controller", delante de la
+  cara. Se desactiva con "Use Head Controller", en el engranaje sobre la
+  cabeza.
+- Codos y rodillas (se elige antes de importar):
+    * Rotación: se doblan girando el control IK del brazo o de la pierna.
+    * Poles: apuntan a un objetivo que se mueve aparte (colección de huesos
+      "IK Poles").
 
 
 7. CARA
 -------
 
-Los controles de expresión (shape keys) se ordenan en secciones con título,
-cada una con su colección de huesos dentro de "Face":
+Los controles de expresión están a los lados de la cara, en bloques con
+título: a la izquierda Eyes (ojos), Pupils (pupilas) y Brows (cejas); a la
+derecha Mouth (boca), Lips (labios) y Head & Other (cabeza y otros).
 
-  A la izquierda de la cara: Eyes (ojos), Pupils (pupilas), Brows (cejas).
-  A la derecha: Mouth (boca), Lips (labios), Head & Other (cabeza y otros).
-
-- Mouth: los que abren la boca y los fonemas. Lips: los que la mueven sin
-  abrirla (sonrisas, comisuras, dientes, lengua). Se separan midiendo la
-  geometría del modelo al generar el rig.
-- Eyes, Pupils y Brows se dividen en "Both" (ambos), "Right" (derecha) y
-  "Left" (izquierda).
-  Mirando al personaje de frente, cada bloque queda del lado de la cara que
-  mueve.
-- Cada control es una barrita que se desliza hacia arriba (0 abajo, 1 arriba)
-  sobre una guía que marca el mínimo y el máximo.
-- Parpadeo: si el modelo cierra cada ojo con su propio control, se añade
-  "CTRL-ST Blink" en el bloque "Both" de Eyes, que cierra los dos a la
-  vez. Los guiños siguen funcionando.
-- Mirada: control "Gaze" delante de la cara, con un objetivo por ojo
-  (Gaze.L / Gaze.R).
-- Huesos faciales: Fragrans, Yugiri y Mara (y los párpados del modelo de
-  partida de Chiyo) traen huesos en la cara. Aparecen como círculos en la
-  colección "Face: Bones". Dientes y lengua van en "Face: Inner Mouth",
-  oculta al importar.
+- Cada control es una barra: al subirla se aplica la expresión.
+- Ojos, pupilas y cejas se dividen en ambos lados (Both), derecha e izquierda.
+- Parpadeo: "CTRL-ST Blink" cierra los dos ojos a la vez.
+- Mirada: los ojos siguen al control "Gaze", delante de la cara.
 
 
 8. VERSIÓN DE PAPEL
 -------------------
 
-Cada skin trae una versión de papel (carpeta Mesh2D): una lámina con el
-personaje pintado.
+La versión plana del personaje que trae cada skin (carpeta Mesh2D). Usa el
+mismo rig y la misma iluminación que el modelo 3D, y se puede importar con él
+o después.
 
-- Con "Incluir versión de papel" (o importando la carpeta de la skin) se
-  importa junto al modelo 3D. También se puede importar después: si el
-  personaje 3D ya está en la escena con rig, se une a él.
-- La mueve el mismo rig y usa la misma iluminación.
-- El botón "Versión de papel" del panel (propiedad st_paper del rig) cambia
-  entre los dos en un solo fotograma. Con un keyframe en cada estado el
-  cambio es instantáneo. El juego lo disimula con la animación (un giro,
-  abrir los brazos): conviene hacer el cambio en mitad de un movimiento.
-- Sin su personaje 3D en la escena, la versión de papel se importa sola y
-  sin rig.
+El botón "Versión de papel" cambia entre las dos versiones. Se puede animar.
 
 
-9. ACCESORIOS (MÁSCARAS, SOMBREROS)
------------------------------------
+9. ACCESORIOS
+-------------
 
-Cada accesorio tiene un hueso en la colección "Accessories" (una pequeña
-máscara dibujada delante de la pieza). Es hijo de la cabeza: sigue al
-personaje, pero se puede mover, girar o escalar a 0. Además tiene un
-interruptor "Mostrar <accesorio>" en el panel que lo oculta, con su contorno,
-en viewport y render.
-
-- Máscaras con hueso propio (Fragrans, Kanami S211-S215, MoBai S206-S210,
-  Eika S111): el control se crea solo.
-- Máscaras de Eika (S001, S101, S103, S106, S107...): el control
-  "ACC-Mask" se crea solo.
-- Otros accesorios (la mayoría de sombreros) comparten los pesos de la
-  cabeza o del pelo y no tienen hueso propio: se mueven con ellos.
+Los accesorios con control propio (colección "Accessories") se pueden mover,
+girar u ocultar con su interruptor "Mostrar" del panel. Los que no tienen
+control propio se mueven con la cabeza o el pelo.
 
 
 10. ARMAS
 ---------
 
-Las armas se importan aparte, con el botón "Importar arma" de la sección
-"Armas" del panel. Importar un personaje nunca trae su arma.
+Se importan aparte, con "Importar arma" en la sección "Armas" del panel.
 
-- Cada skin de un arma son varias piezas: el cuerpo, su mira y a veces un
-  colgante, cada una también en versión lobby.
-- Elige el cuerpo del arma (o la carpeta de la skin, sin elegir archivo) y
-  se importa armada: la mira y el colgante se cuelgan de sus huesos (Sight,
-  Pendant) y siguen al arma. Si la skin no trae mira propia, usa la del arma
-  base.
-- En las opciones del navegador de archivos, "Incluir mira" decide si se trae
-  la mira o solo el cuerpo.
-- Si eliges cualquier otra pieza (una mira, un colgante, una versión lobby
-  suelta), se importa solo esa pieza.
-- Acepta .uemodel y .fbx. Cada arma queda en su colección "Weapon <nombre>" y
-  no toca a los personajes de la escena.
-- Con "Aplicar Toon Shading" marcado, el arma recibe el toon del add-on: la
-  misma luz y sombra que los personajes, un brillo de matcap donde el arma
-  es metal pulido y su contorno. Las lentes de las miras quedan como cristal
-  translúcido.
-- Iluminación: cada arma trae su propio sol y sus propios ajustes en la
-  sección Iluminación, así sirve como prop. Al conectarla a un personaje toma
-  la luz de ese personaje, y al desconectarla recupera la suya.
-- Las texturas se buscan en la carpeta SkinAssets de FModel: junto al
-  modelo si viene de FModel. Para un arma guardada en otro sitio (un .fbx),
-  igual que un personaje: en su propia carpeta y en las de encima (la más
-  cercana con sus texturas); si no están ahí, en la
-  "Carpeta de exportación de FModel" de las preferencias del add-on
-  (Editar > Preferencias > Add-ons > Strinova Toon Setup). Se rellena sola la
-  primera vez que importas algo desde la exportación de FModel; también
-  puedes ponerla a mano. Si exportas con FModel texturas que faltaban con
-  Blender abierto, al volver a importar el arma las encuentra (no hace falta
-  reiniciar Blender).
-- Grosor contorno: en la sección Armas, con el arma seleccionada.
-- Controles del arma (colección de huesos "Weapon"):
-    * Marco amarillo (Root): mueve y gira el arma entera.
-    * Círculos celestes: las piezas que se mueven, como cargador
-      (Magazine), cerrojo (Pull), silenciador (Suppressor), empuñadura
-      (Foregrip) o la hoja de la katana.
-    * Círculos rosados: la mira y el colgante.
-  Los puntos de referencia del juego (boca del cañón, eyección de casquillos,
-  cámara de apuntado...) quedan en la colección "Sockets", oculta.
-- Conectar arma: selecciona el arma y pulsa "Conectar arma" en la sección
-  Armas. El cursor pasa a cuentagotas: haz clic sobre el personaje en el
-  viewport (Esc o clic derecho cancela; mientras tanto puedes mover la
-  vista). El arma va a su mano derecha y toma también la luz de ese
-  personaje. Ya conectada, el panel muestra a quién está conectada, los
-  controles de las dos manos y "Desconectar arma", que la suelta y la
-  devuelve a donde estaba antes de conectarla.
-  El interruptor "Mano derecha (gatillo)" la suelta o la vuelve a tomar
-  (se puede animar). Conectada, el arma sigue la mano derecha, con la
-  empuñadura en la palma, el cañón en la dirección de los dedos y la parte
-  de arriba hacia el pulgar. Apagado, el arma vuelve a donde estaba.
-  Si el brazo derecho estaba en reposo, al conectar se coloca en la pose de
-  reposo del juego ("low ready"): la empuñadura en el lado derecho de la
-  cintura, la culata junto a las costillas y el cañón hacia delante y abajo,
-  cruzando hacia la izquierda. Un brazo ya posado no se toca.
-  Para ajustar el agarre usa el control Root del arma (marco amarillo), no
-  muevas el objeto del arma: mientras está conectada, mover el objeto se
-  suma al agarre y la saca de la mano.
-- Mano izquierda: cada arma trae el control verde "ST Grip" (agarre), un
-  anillo bajo el cañón que se desliza a lo largo del arma (solo en esa
-  dirección, por la guía verde que marca su recorrido) y se pega a la parte
-  de abajo del arma. Con el arma ya conectada y seleccionada, "Conectar mano
-  izquierda" pasa el brazo izquierdo a IK, pone la mano en el agarre (palma
-  en él, dedos a lo largo del cañón, pulgar arriba) y la engancha:
-    * Deslizar el agarre (G) lleva la mano a lo largo del arma.
-    * El control de la mano izquierda sigue sirviendo para ajustar cómo la
-      apoya (moverla o girarla un poco), sin soltarla del arma.
-    * El interruptor "Mano izquierda (agarre)" la suelta o la toma (se puede
-      animar).
-  Si el agarre queda más lejos de lo que alcanza el brazo, la mano se queda
-  corta: acerca el agarre a la empuñadura o el arma al cuerpo.
+- Elige el cuerpo del arma o la carpeta de su skin: el arma se importa
+  montada, con todas sus piezas. "Incluir mira" (opciones del navegador de
+  archivos) decide si se importa la mira.
+- Cada arma tiene su propia iluminación mientras está suelta.
+- Controles: el marco amarillo mueve el arma entera; los círculos celestes, sus
+  piezas móviles; los rosados, la mira y el colgante.
+- Conectar arma: selecciona el arma, pulsa "Conectar arma" y haz clic sobre el
+  personaje. El arma pasa a su mano derecha y toma su iluminación. El agarre se
+  ajusta con el marco amarillo.
+- Conectar mano izquierda: la mano izquierda sujeta el arma y sigue al anillo
+  verde del arma.
+- Los interruptores de cada mano sueltan o toman el arma (se pueden animar).
+  "Desconectar arma" la devuelve a donde estaba.
+- Si las texturas del arma no están junto al modelo, indica la carpeta de
+  exportación de FModel en las preferencias del add-on.
 
 
 11. LIMITACIONES CONOCIDAS
 --------------------------
 
-- Sin las rampas del juego (sección 5) los colores de sombra son parecidos, no
-  exactos. Las armas conservan un tinte fijo.
-- La fórmula de la luz de borde del juego no está en sus datos: se deduce de
-  los nombres de los parámetros y puede no coincidir en todas las skins.
-- La fórmula del especular del juego no está en sus datos, así que el
-  metal y los materiales brillantes usan un brillo genérico y reflejan un cielo
-  y un suelo genéricos.
-- Sombra del pelo en la cara: en EEVEE solo la hace el pelo que se ve en
-  cámara, y su borde puede verse algo ruidoso con pocas muestras.
-- Los efectos animados se parecen a los del juego, no son exactos, y la cinta no
-  ondea. Las texturas del juego para ellos están en la carpeta PaperMan\Effects de
-  FModel; sin ellas (o sin la carpeta de FModel en las preferencias) el add-on
-  usa las suyas, menos parecidas.
-- Los personajes que ya están en una escena conservan su shading hasta volver a
-  importarlos.
-- El contorno es una instancia: al convertir la malla (Convert to Mesh) o
-  exportarla, no se incluye.
-- Un arma importada con la 1.3 o anterior conserva la luz que tenía. Al
-  conectarla y desconectarla, o al volver a importarla, tiene la suya propia.
-- El sol de un arma empieza en el origen de la escena: solo cuenta su rotación.
-  Una copia hecha con Shift+D comparte el sol de la original.
-- Un arma conectada sigue con la luz del personaje aunque apagues su
-  interruptor de la mano derecha.
-- Un .fbx exportado con herramientas distintas a Blender puede venir con otra
-  escala o con los ejes de los huesos cambiados.
-- La física no reacciona al mover el hueso root ni al levantar las piernas.
+- Los colores y efectos se parecen a los del juego, pero no son exactos. Para
+  las sombras exactas, exporta en FModel las rampas del juego
+  (PaperMan\MaterialMaster\Character, RampTexture2DArray como textura) y vuelve
+  a importar el personaje.
+- Los personajes ya importados conservan su shading hasta volver a importarlos.
+- La física depende de los fotogramas anteriores: un render de fotogramas
+  sueltos puede verse distinto que la reproducción.
+- La colisión de falda no es una simulación de tela: en poses extremas pueden
+  quedar cruces, sobre todo en faldas de varias capas.
+- Las luces toon no proyectan sombras.
+- El contorno no se incluye al convertir la malla (Convert to Mesh) ni al
+  exportarla.
+- Un .fbx exportado con otras herramientas puede venir con otra escala.
 
 
 12. PARA DESARROLLADORES
@@ -401,9 +223,12 @@ Módulos (carpeta strinova_toon):
   shading.py    Materiales toon, sol y empties de la cabeza, ajustes y ruedas
                 de iluminación, y contorno.
   viewport.py   Interruptor del viewport rápido.
-  effects.py    Materiales de efecto animados (cintas, llamas, destellos).
+  effects.py    Materiales de efecto animados.
   own_textures.py  Las texturas propias del add-on para ellos.
   rig.py        Rig con Gacha Setup, arreglos sobre él y física.
+  skirt.py      Colisión de la falda con los muslos.
+  toonlights.py Luces toon: luces de Blender solo para su personaje.
+  updater.py    Buscar e instalar versiones nuevas desde GitHub.
   face.py       Secciones de la cara, mirada, parpadeo y huesos faciales.
   paper.py      Versión de papel y el cambio 3D / papel.
   accessory.py  Huesos e interruptores de accesorios.

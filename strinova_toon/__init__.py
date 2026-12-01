@@ -2,7 +2,7 @@
 bl_info = {
     "name": "Strinova Toon Setup",
     "author": "juanc",
-    "version": (2, 0, 0),
+    "version": (2, 1, 0),
     "blender": (5, 2, 0),
     "location": "3D View > Sidebar (N) > Strinova",
     "description": "Imports Strinova characters (FModel) with toon shading, rig and constraint-based physics",
@@ -13,9 +13,9 @@ bl_info = {
 # Strinova (PaperMan) character setup, one module per concern: see the module list in INSTRUCCIONES.txt.
 if "bpy" in locals():  # add-on reload: refresh the submodules too (import_module also loads new ones)
     import importlib
-    for _n in ("common", "i18n", "shading", "own_textures", "effects", "face", "accessory", "rig", "paper", "importer", "weapon", "migrate", "viewport"):
+    for _n in ("common", "i18n", "shading", "own_textures", "effects", "face", "accessory", "skirt", "rig", "paper", "importer", "weapon", "migrate", "viewport", "toonlights", "updater"):
         importlib.reload(importlib.import_module(f".{_n}", __package__))
-from . import common, i18n, shading, face, accessory, rig, paper, importer, weapon, migrate, viewport
+from . import common, i18n, shading, face, accessory, skirt, rig, paper, importer, weapon, migrate, viewport, toonlights, updater
 import bpy
 
 
@@ -28,6 +28,7 @@ class STRINOVA_PT_panel(bpy.types.Panel):
     def draw(self, context):
         col = self.layout.column()
         # for animating: renders don't change
+        updater.notice(col)
         col.prop(context.scene, "strinova_fast_viewport", toggle=True, icon="PLAY")
         col.label(text="Root folder:")
         col.prop(context.scene, "strinova_char_dir", text="")
@@ -88,6 +89,14 @@ class STRINOVA_PT_panel(bpy.types.Panel):
             for prop, _, label in rig.INERTIA_PROPS.values():
                 if prop in arm:
                     sliders.prop(arm, f'["{prop}"]', text=label, slider=True)
+        mod = skirt.modifier(arm) if arm else None
+        if mod:  # animatable (right-click > Insert Keyframe): on only for the shots that need it
+            on = shading.mod_input(mod, "Enabled")
+            body.separator()
+            body.prop(on, "value", text="Skirt collision")
+            sub = body.column()
+            sub.active = on.value
+            sub.prop(shading.mod_input(mod, "Smoothing"), "value", text="Skirt smoothing", slider=True)
         if not common.target_mesh(context):
             col.label(text="Select the mesh or its armature", icon="INFO")
 
@@ -102,8 +111,11 @@ class STRINOVA_PT_lighting(bpy.types.Panel):
     @staticmethod
     def character(context):
         """The mesh of the selected character, or None. Selected, not only active: an object stays active
-        after it is deselected. A weapon in a hand follows its character's lighting: not shown."""
+        after it is deselected. A weapon in a hand follows its character's lighting: not shown. One of its
+        toon lights selected counts as the character."""
         ob = context.active_object
+        if ob and ob.select_get() and isinstance(ob.get("st_toon_target"), bpy.types.Object):
+            return ob["st_toon_target"]
         mesh = common.target_mesh(context) if ob and ob.select_get() else None
         return mesh if mesh and not mesh.get("st_weapon_host") and (
             shading.lighting_source(mesh) or "ST Outline" in mesh.modifiers and not mesh.get("st_weapon")) else None
@@ -136,6 +148,8 @@ class STRINOVA_PT_lighting(bpy.types.Panel):
             col.prop(shading.mod_input(omod, "Width"), "value", text="Outline width")
             if not context.scene.strinova_fast_viewport:
                 col.prop(omod, "show_viewport", text="Outline in viewport")  # off: faster playback; renders keep it
+        if src and not src.get("st_weapon") and "ST Light Vectors" in src.modifiers:
+            toonlights.draw(col, src)
 
 
 class STRINOVA_AddonPreferences(bpy.types.AddonPreferences):
@@ -147,11 +161,17 @@ class STRINOVA_AddonPreferences(bpy.types.AddonPreferences):
                     "Filled in by itself the first time you import from it. Used when a model elsewhere (an .fbx, a "
                     "weapon) has no textures near it")
 
+    auto_check_updates: bpy.props.BoolProperty(
+        name="Check for updates at startup", default=True,
+        description="Once a day, when Blender starts, looks on GitHub for a newer release (only if Blender may go online)")
+    last_update_check: bpy.props.FloatProperty(options={"HIDDEN"})
+
     def draw(self, context):
         self.layout.prop(self, "fmodel_dir")
+        updater.draw(self.layout, self)
 
 
-classes = importer.classes + weapon.classes + shading.classes + rig.classes + (STRINOVA_PT_panel, STRINOVA_PT_lighting, STRINOVA_AddonPreferences)
+classes = importer.classes + weapon.classes + shading.classes + rig.classes + toonlights.classes + updater.classes + (STRINOVA_PT_panel, STRINOVA_PT_lighting, STRINOVA_AddonPreferences)
 
 
 def register():
@@ -159,6 +179,11 @@ def register():
     migrate.register()
     for c in classes:
         bpy.utils.register_class(c)
+    toonlights.register_props()
+    def startup_check():  # the preferences are read when it runs: at register they may not be loaded yet
+        entry = bpy.context.preferences.addons.get(__name__)
+        return updater.startup(entry.preferences if entry else None)
+    bpy.app.timers.register(startup_check, first_interval=3.0)
     bpy.types.Scene.strinova_do_shading = bpy.props.BoolProperty(
         name="Apply Toon Shading", default=True, description="Toon materials, lighting and outline on import")
     bpy.types.Scene.strinova_do_rig = bpy.props.BoolProperty(
@@ -167,7 +192,7 @@ def register():
         name="IK method", items=rig.IK_MODES, default="ROTATION",
         description="How the generated rig's arm and leg IK aims the elbows and knees")
     bpy.types.Scene.strinova_do_paper = bpy.props.BoolProperty(
-        name="Include paper version", default=False,
+        name="Include paper version", default=True,
         description="Also imports the skin's paper version (Mesh2D), joined to the 3D rig with its switch")
     bpy.types.Scene.strinova_fast_viewport = bpy.props.BoolProperty(
         name="Fast viewport", default=False, update=viewport.update,
@@ -188,6 +213,7 @@ def unregister():
     del bpy.types.Scene.strinova_do_rig
     del bpy.types.Scene.strinova_ik_mode
     del bpy.types.Scene.strinova_do_paper
+    toonlights.unregister_props()
     for c in reversed(classes):
         bpy.utils.unregister_class(c)
     bpy.app.translations.unregister(__name__)
