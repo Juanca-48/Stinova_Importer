@@ -1,8 +1,8 @@
 # Strinova Toon Setup
 
-![Strinova Toon Setup](images/Frontpage_addon.jpg)
+**English** · [Español](README.es.md) · **[Video tutorial on YouTube](https://youtu.be/VxEE8AULq78)**
 
-**English** · [Español](README.es.md)
+![Strinova Toon Setup](images/Frontpage_addon.jpg)
 
 Blender add-on that imports **Strinova** characters and gets them ready to animate and render with a single button.
 
