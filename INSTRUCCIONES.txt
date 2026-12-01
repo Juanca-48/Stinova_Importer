@@ -10,6 +10,8 @@ El panel sale en español si Blender tiene la interfaz en español
 escena (controles, colecciones) tiene nombres en inglés.
 English guide: INSTRUCTIONS.txt.
 
+Video tutorial (en inglés): https://youtu.be/VxEE8AULq78
+
 
 1. REQUISITOS
 -------------
@@ -108,9 +110,9 @@ corte entre luz y sombra, sin afectar al resto de la escena.
   personaje.
 - Cada luz tiene un control en el rig (colección "Lighting") para moverla y
   animarla en Pose Mode.
-- Color, potencia, alcance (Custom Distance), cono (focos) y tamaño y apertura
-  (áreas) se ajustan en las propiedades de la luz, como en cualquier luz de
-  Blender.
+- Color y potencia están en el panel y en las propiedades de la luz; alcance
+  (Custom Distance), cono (focos) y tamaño y apertura (áreas), en las
+  propiedades de la luz, como en cualquier luz de Blender.
 - En el panel, cada luz tiene:
     * Partes: a qué partes del personaje llega (todo, pelo, cara, piel o ropa).
     * Sombra: oscurece en lugar de iluminar, con el color de la luz.

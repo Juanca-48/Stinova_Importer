@@ -8,12 +8,19 @@ Add-on de Blender que importa personajes de **Strinova** y los deja listos para 
 
 Funciona con los dos formatos de modelo: **`.uemodel`** y **`.fbx`**, vengan de donde vengan.
 
+## Video tutorial
+
+[![Video tutorial](https://img.youtube.com/vi/VxEE8AULq78/maxresdefault.jpg)](https://youtu.be/VxEE8AULq78)
+
+Instalación, importación, el panel, la iluminación, el rig, la cara, la versión de papel y las armas, paso a paso (en inglés).
+
 ## Qué hace
 
 - **Importa** `.uemodel` y `.fbx`, o la carpeta entera de una skin: trae el modelo 3D y, si quieres, su versión de papel. Encuentra solo las texturas que estén cerca del modelo.
 - **Toon shading** como en el juego: materiales reconstruidos desde las texturas, rampas de color de sombra por material, sombra de cara suave, brillos, partes luminosas y contorno.
 - **Iluminación por personaje**: un sol que se mueve con un control, colores de luz y sombra duras y suaves, luz de borde (rim) y suavidad de la sombra. Los colores se eligen con ruedas en el rig o en el panel lateral, solo para el personaje seleccionado.
 - **Rig completo** con [Gacha Setup](https://github.com/PaoloESAN/gacha-setup) con codos y rodillas por rotación o por poles, y física de pelo, ropa y pecho que se activa con una casilla.
+- **Colisión de falda**: la tela de la falda se aparta de las piernas en vez de atravesarlas.
 - **Cara ordenada**: los controles de expresión agrupados en Ojos, Pupilas, Cejas, Boca, Labios y Cabeza, con colores, control de mirada y parpadeo.
 - **Versión de papel**: cambia entre el modelo 3D y el de papel en un fotograma, como en el juego.
 - **Accesorios**: máscaras y sombreros con su propio hueso y un interruptor para mostrarlos u ocultarlos.
@@ -36,7 +43,7 @@ Funciona con los dos formatos de modelo: **`.uemodel`** y **`.fbx`**, vengan de 
 3. En Blender: *Edit > Preferences > Add-ons > Install from Disk* y elige ese zip.
 4. Activa **Strinova Toon Setup** y comprueba que **Gacha Setup** y **Rigify** (incluido en Blender) también estén activos.
 
-Para actualizar, instala el zip de la versión nueva de la misma forma y reinicia Blender.
+Desde la versión 2.1.0 el add-on se actualiza solo: en sus preferencias, *Buscar actualizaciones* e *Instalar actualización*, y después reinicia Blender. Desde versiones anteriores, instala el zip nuevo de la misma forma.
 
 El panel aparece en el viewport 3D, pestaña **Strinova** (tecla N). Sale en español si Blender tiene la interfaz en español (*Edit > Preferences > Interface > Translation*); si no, en inglés.
 

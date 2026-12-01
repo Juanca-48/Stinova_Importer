@@ -10,6 +10,8 @@ The panel is in Spanish when Blender's interface is in Spanish
 scene (controls, collections) has English names.
 Spanish guide: INSTRUCCIONES.txt.
 
+Video tutorial: https://youtu.be/VxEE8AULq78
+
 
 1. REQUIREMENTS
 ---------------
@@ -107,8 +109,9 @@ cut between light and shadow, without affecting the rest of the scene.
   the character and 1.5 m up, aimed at the head. Up to 4 per character.
 - Each light has a control in the rig ("Lighting" collection) to move and
   animate it in Pose Mode.
-- Colour, power, reach (Custom Distance), cone (spots) and size and opening
-  (areas) are set in the light's properties, as with any Blender light.
+- Colour and power are in the panel and in the light's properties; reach
+  (Custom Distance), cone (spots) and size and opening (areas), in the light's
+  properties, as with any Blender light.
 - In the panel, each light has:
     * Parts: which parts of the character it reaches (all, hair, face, skin or
       clothes).
