@@ -2,17 +2,11 @@
 
 **English** · [Español](README.es.md) · **[Video tutorial on YouTube](https://youtu.be/VxEE8AULq78)**
 
-![Strinova Toon Setup](images/Frontpage_addon.jpg)
+[![Video tutorial](https://img.youtube.com/vi/VxEE8AULq78/maxresdefault.jpg)](https://youtu.be/VxEE8AULq78)
 
 Blender add-on that imports **Strinova** characters and gets them ready to animate and render with a single button.
 
 It works with both model formats, **`.uemodel`** and **`.fbx`**, wherever they come from.
-
-## Video tutorial
-
-[![Video tutorial](https://img.youtube.com/vi/VxEE8AULq78/maxresdefault.jpg)](https://youtu.be/VxEE8AULq78)
-
-Installation, importing, the panel, lighting, the rig, the face, the paper version and weapons, step by step (in English).
 
 ## What it does
 
