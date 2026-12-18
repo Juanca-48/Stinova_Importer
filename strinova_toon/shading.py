@@ -899,7 +899,7 @@ def bind_settings(mesh, arm):
         _neutral(mesh, c)
         bone = picker_bone(arm, ui_name(c))
         for i, (b, ch) in enumerate(((bone, "LOC_X"), (bone, "LOC_Z"), (f"{bone} Value", "LOC_Z"))):
-            wheel = f"p / {value_height(arm, bone) if i == 2 else R}" if bone else ("1.0" if i == 2 else "0.0")  # an older rig lacks some wheels: white
+            wheel = (f"(p + {value_rest(arm, bone)}) / {value_height(arm, bone)}" if i == 2 else f"p / {R}") if bone                 else ("1.0" if i == 2 else "0.0")  # an older rig lacks some wheels: white
             _drive(mesh, f'["st_l_{c}"]', i, f"c if m else {wheel}",
                    [mode, ("c", mesh, f'["st_{c}"][{i}]')] + ([("p", arm, b, ch)] if bone else []))
         if c in ALPHA:
@@ -1263,15 +1263,26 @@ def wheel_material():
     return _emission_mat("ST Wheel HSV", _wheel_colour)
 
 
-def old_bar(arm, bone):
-    """A panel made up to 1.4 beta 2: its value bar starts at the wheel's centre (1 at R, up to 1.5)."""
+def _bar_drop(arm, bone):
+    """How far the value bar's rest sits below its wheel's centre: R (bar from the bottom, up to 2.1), 0 (a panel
+    made up to 1.4 beta 2: bar from the centre, 1 at R, up to 1.5) or -R (since 2.1.1: rest at the top, value 1)."""
     b = arm.data.bones
-    return b[f"{bone} Center"].head_local.z - b[f"{bone} Value"].head_local.z < R / 2
+    return b[f"{bone} Center"].head_local.z - b[f"{bone} Value"].head_local.z
+
+
+def old_bar(arm, bone):
+    return abs(_bar_drop(arm, bone)) < R / 2
 
 
 def value_height(arm, bone):
     """Height of the value bar's 1."""
     return R if old_bar(arm, bone) else VALUE_HEIGHT
+
+
+def value_rest(arm, bone):
+    """The bar's offset at rest: VALUE_HEIGHT when its rest is the top (value 1), so clearing the pose (Alt+G)
+    gives the default light instead of black."""
+    return VALUE_HEIGHT if _bar_drop(arm, bone) < -R / 2 else 0.0
 
 
 def _reparent(context, ob, parent, bone=None):
@@ -1316,7 +1327,7 @@ def create_panel(context, near, char_arm):
     for name, (ox, oz) in PICKERS.items():
         bone(f"ST {name} Center", (ox, 0, oz), root)
         bone(f"ST {name}", (ox, 0, oz), root)
-        bone(f"ST {name} Value", (ox + SLIDER_DX, 0, oz - R), root)
+        bone(f"ST {name} Value", (ox + SLIDER_DX, 0, oz + R), root)  # rest at the top: value 1 (see value_rest)
     bone("ST Sun", tuple(sun_at), None, 0.05)
     bpy.ops.object.mode_set(mode="OBJECT")
     context.view_layer.objects.active = prev
@@ -1333,8 +1344,6 @@ def create_panel(context, near, char_arm):
         label.hide_select = label.hide_render = True
         for ob in (disc, track, label):
             coll.objects.link(ob)
-    for name in PICKERS:
-        pan.pose.bones[f"ST {name} Value"].location = (0, 0, VALUE_HEIGHT)  # value 1
     return pan
 
 
@@ -1421,7 +1430,8 @@ def bind_lighting(context, arm, char_arm, mesh):
         s.custom_shape, s.lock_location = bar, (True, True, False)
         s.lock_rotation = s.lock_scale = (True, True, True)
         lim = s.constraints.new("LIMIT_LOCATION")
-        lim.owner_space, lim.use_min_z, lim.use_max_z, lim.min_z, lim.max_z = "LOCAL", True, True, 0.0, 1.5 * R if old_bar(arm, bone) else VALUE_HEIGHT
+        top, rest = 1.5 * R if old_bar(arm, bone) else VALUE_HEIGHT, value_rest(arm, bone)
+        lim.owner_space, lim.use_min_z, lim.use_max_z, lim.min_z, lim.max_z = "LOCAL", True, True, -rest, top - rest
     for o in arm.children:  # wheels, bars and labels; a modifier: a driven hide_viewport can't come back
         if o.name.startswith(("ST Wheel ", "ST Bar ", "ST Label ")):
             if o.name.startswith("ST Wheel "):

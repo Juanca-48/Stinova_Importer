@@ -15,7 +15,7 @@ Funciona con los dos formatos de modelo: **`.uemodel`** y **`.fbx`**, vengan de 
 - **Iluminación por personaje**: un sol que se mueve con un control, colores de luz y sombra duras y suaves, luz de borde (rim) y suavidad de la sombra. Los colores se eligen con ruedas en el rig o en el panel lateral, solo para el personaje seleccionado.
 - **Rig completo** con [Gacha Setup](https://github.com/PaoloESAN/gacha-setup) con codos y rodillas por rotación o por poles, y física de pelo, ropa y pecho que se activa con una casilla.
 - **Colisión de falda**: la tela de la falda se aparta de las piernas en vez de atravesarlas.
-- **Cara ordenada**: los controles de expresión agrupados en Ojos, Pupilas, Cejas, Boca, Labios y Cabeza, con colores, control de mirada y parpadeo.
+- **Cara ordenada**: los controles de expresión agrupados en Ojos, Pupilas, Cejas, Boca, Labios y Cabeza, con colores, control de mirada y parpadeo. Con Gacha Setup 3.9 arma su propio panel con todas las expresiones del personaje: deslizadores con nombre para ojos, boca y labios, y pads para cejas, pupilas y el resto de la cara, los ojos a la izquierda de la cara y la boca a su derecha, cada bloque de su color.
 - **Versión de papel**: cambia entre el modelo 3D y el de papel en un fotograma, como en el juego.
 - **Accesorios**: máscaras y sombreros con su propio hueso y un interruptor para mostrarlos u ocultarlos.
 - **Luces toon**: luces de punto, foco, área y sol que iluminan solo a su personaje, con el corte toon, controladas desde el rig. Cada una puede limitarse al pelo, la cara, la piel o la ropa, u oscurecer en vez de iluminar.
@@ -27,8 +27,8 @@ Funciona con los dos formatos de modelo: **`.uemodel`** y **`.fbx`**, vengan de 
 | | |
 |---|---|
 | **Blender 5.2 o 5.3** | |
-| **[Gacha Setup](https://github.com/PaoloESAN/gacha-setup/releases)** | Obligatorio para el rig: este add-on usa su rigger. |
-| **[UEFormat](https://github.com/h4lfheart/UEFormat)** | Solo para importar `.uemodel` (con `.fbx` no hace falta). |
+| **[Gacha Setup](https://github.com/PaoloESAN/gacha-setup/releases)** | Obligatorio para el rig: este add-on usa su rigger. Desde la 3.9 necesita además **[Expy Kit](https://github.com/pKrime/Expy-Kit)** instalado (puede quedar desactivado). |
+| **[UEFormat](https://github.com/h4lfheart/UEFormat)** | Solo para importar `.uemodel` (con `.fbx` no hace falta). Si está instalado pero desactivado, el add-on lo activa solo. Se recomienda el oficial. |
 
 ## Descarga e instalación
 

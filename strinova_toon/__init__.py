@@ -2,7 +2,7 @@
 bl_info = {
     "name": "Strinova Toon Setup",
     "author": "juanc",
-    "version": (2, 1, 0),
+    "version": (2, 1, 1),
     "blender": (5, 2, 0),
     "location": "3D View > Sidebar (N) > Strinova",
     "description": "Imports Strinova characters (FModel) with toon shading, rig and constraint-based physics",
@@ -181,6 +181,7 @@ def register():
         bpy.utils.register_class(c)
     toonlights.register_props()
     def startup_check():  # the preferences are read when it runs: at register they may not be loaded yet
+        common.ueformat_ready()  # installed but disabled (e.g. after installing or updating it): enable it
         entry = bpy.context.preferences.addons.get(__name__)
         return updater.startup(entry.preferences if entry else None)
     bpy.app.timers.register(startup_check, first_interval=3.0)

@@ -164,12 +164,14 @@ class STRINOVA_OT_import(bpy.types.Operator, ImportHelper):
             # its paper version only if asked (a folder with nothing but the paper version imports that)
             self.filepath, self.do_paper = model or paper_model, self.do_paper and bool(model and paper_model)
         ext = os.path.splitext(self.filepath)[1].lower()
-        # hasattr(bpy.ops.uf, ...) is always True, so check the registered operator type instead
-        if ext == ".uemodel" and not hasattr(bpy.types, "UF_OT_import_uemodel"):
-            self.report({"ERROR"}, rpt_("UEFormat is not enabled: enable it or import the character as .fbx"))
+        if ext == ".uemodel" and not common.ueformat_ready():
+            self.report({"ERROR"}, rpt_("UEFormat is not installed: install it or import the character as .fbx"))
             return {"CANCELLED"}
         if ext not in (".uemodel", ".fbx"):
             self.report({"ERROR"}, rpt_("Unsupported format, use .uemodel or .fbx"))
+            return {"CANCELLED"}
+        if self.do_rig and not paper.is_paper_path(self.filepath) and rig.expy_missing():
+            self.report({"ERROR"}, rpt_(rig.NEEDS_EXPY))  # before importing anything: no half-rigged character
             return {"CANCELLED"}
         if context.mode != "OBJECT":
             bpy.ops.object.mode_set(mode="OBJECT")
@@ -206,8 +208,16 @@ class STRINOVA_OT_import(bpy.types.Operator, ImportHelper):
         if result == {"FINISHED"} and self.do_paper and not paper.is_paper_path(self.filepath):
             pp = paper_path(self.filepath, context.scene.strinova_char_dir)
             if pp:  # a second import: it finds this character in its collection and joins its rig
-                bpy.ops.strinova.import_character(filepath=pp, do_shading=self.do_shading, do_rig=False, do_paper=False,
-                                                  collection=coll.name)
+                had = set(bpy.data.objects)
+                try:
+                    bpy.ops.strinova.import_character(filepath=pp, do_shading=self.do_shading, do_rig=False,
+                                                      do_paper=False, collection=coll.name)
+                except RuntimeError as e:  # e.g. UEFormat forks that crash on Mesh2D materials: keep the 3D model
+                    print(f"[Strinova] version de papel fallo: {e}")
+                    for o in [o for o in bpy.data.objects if o not in had]:  # what it made before failing: unlit, half done
+                        bpy.data.objects.remove(o)
+                    self.report({"WARNING"}, rpt_("{}: the paper version couldn't be imported (see the console). If "
+                                                  "UEFormat failed, use the official UEFormat").format(name))
             else:
                 self.report({"WARNING"}, rpt_("{}: this skin has no paper version (Mesh2D)").format(name))
         return result
@@ -219,7 +229,8 @@ class STRINOVA_OT_import(bpy.types.Operator, ImportHelper):
             bpy.ops.import_scene.fbx(filepath=self.filepath, ignore_leaf_bones=False)
         else:
             d, f = os.path.split(self.filepath)
-            bpy.ops.uf.import_uemodel(filepath=self.filepath, directory=d, files=[{"name": f}])
+            with common.tolerant_ueformat():
+                bpy.ops.uf.import_uemodel(filepath=self.filepath, directory=d, files=[{"name": f}])
         mesh = next((o for o in bpy.data.objects if o not in before and o.type == "MESH" and o.find_armature()), None)
         if not mesh:
             self.report({"ERROR"}, rpt_("The file has no mesh with a skeleton"))

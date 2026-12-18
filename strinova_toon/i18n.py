@@ -77,8 +77,8 @@ ES = {
         "Con una carpeta de skin (sin elegir archivo) importa su modelo 3D y su versión de papel",
     "Not found: {}": "No existe: {}",
     "The folder has no Mesh3D or Mesh2D with an .fbx or .uemodel": "La carpeta no tiene Mesh3D ni Mesh2D con un .fbx o .uemodel",
-    "UEFormat is not enabled: enable it or import the character as .fbx":
-        "UEFormat no está activo: actívalo o importa el personaje como .fbx",
+    "UEFormat is not installed: install it or import the character as .fbx":
+        "UEFormat no está instalado: instálalo o importa el personaje como .fbx",
     "Unsupported format, use .uemodel or .fbx": "Formato no soportado, usa .uemodel o .fbx",
     "{}: this skin has no paper version (Mesh2D)": "{}: esta skin no trae versión de papel (Mesh2D)",
     "The file has no mesh with a skeleton": "El archivo no trae una malla con esqueleto",
@@ -119,6 +119,12 @@ ES = {
     "Enable the Gacha Setup add-on": "Activa el add-on Gacha Setup",
     "{} is already rigged or is not a Strinova skeleton": "{} ya está riggeado o no es un esqueleto de Strinova",
     "Gacha Setup did not generate the rig (check the console)": "Gacha Setup no generó el rig (revisa la consola)",
+    "Gacha Setup made an incomplete rig: since 3.9 it needs the Expy Kit add-on installed (it can stay disabled)":
+        "Gacha Setup generó un rig incompleto: desde la 3.9 necesita el add-on Expy Kit instalado (puede quedar desactivado)",
+    "Gacha Setup 3.9 needs the Expy Kit add-on installed (it can stay disabled): install it and import again":
+        "Gacha Setup 3.9 necesita el add-on Expy Kit instalado (puede quedar desactivado): instálalo e importa de nuevo",
+    "{}: the paper version couldn't be imported (see the console). If UEFormat failed, use the official UEFormat":
+        "{}: no se pudo importar la versión de papel (revisa la consola). Si falló UEFormat, usa el UEFormat oficial",
     "Rig ready: {}, {} chains with physics": "Rig listo: {}, {} cadenas con física",
     # paper version and accessories
     "Shows the paper version instead of the 3D model": "Muestra la versión de papel en lugar del modelo 3D",
@@ -135,7 +141,7 @@ ES = {
     "Pick the weapon (.uemodel or .fbx) or the folder of one of its skins":
         "Elige el arma (.uemodel o .fbx) o la carpeta de una de sus skins",
     "That is a character, not a weapon: use Import character": "Eso es un personaje, no un arma: usa Importar personaje",
-    "UEFormat is not enabled: enable it or import the weapon as .fbx": "UEFormat no está activo: actívalo o importa el arma como .fbx",
+    "UEFormat is not installed: install it or import the weapon as .fbx": "UEFormat no está instalado: instálalo o importa el arma como .fbx",
     "The file has no model": "El archivo no trae ningún modelo",
     ", {}/{} materials": ", {}/{} materiales",
     ", lit by {}": ", con la luz de {}",

@@ -15,7 +15,7 @@ It works with both model formats, **`.uemodel`** and **`.fbx`**, wherever they c
 - **Per-character lighting**: a sun moved with a control, hard and soft light and shadow colors, rim light and shadow softness. The colors are set with wheels in the rig or in the side panel, for the selected character only.
 - **Full rig** with [Gacha Setup](https://github.com/PaoloESAN/gacha-setup), with elbows and knees by rotation or by poles, plus hair, clothes and chest physics you turn on with a checkbox.
 - **Skirt collision**: the skirt's cloth moves out of the way of the legs instead of being crossed by them.
-- **Tidy face**: expression controls grouped into Eyes, Pupils, Brows, Mouth, Lips and Head, with colors, a look-at control and blinking.
+- **Tidy face**: expression controls grouped into Eyes, Pupils, Brows, Mouth, Lips and Head, with colors, a look-at control and blinking. With Gacha Setup 3.9 it builds its own panel with every expression the character has: named sliders for eyes, mouth and lips, and pads for brows, pupils and the rest of the face, eyes on the left of the face and mouth on its right, each block in its own color.
 - **Paper version**: switch between the 3D model and the paper one in a single frame, like in the game.
 - **Accessories**: masks and hats with their own bone and a switch to show or hide them.
 - **Toon lights**: point, spot, area and sun lights that light only their character, with the toon cut, controlled from the rig. Each one can be limited to the hair, face, skin or clothes, or darken instead of lighting.
@@ -27,8 +27,8 @@ It works with both model formats, **`.uemodel`** and **`.fbx`**, wherever they c
 | | |
 |---|---|
 | **Blender 5.2 or 5.3** | |
-| **[Gacha Setup](https://github.com/PaoloESAN/gacha-setup/releases)** | Required for the rig: this add-on uses its rigger. |
-| **[UEFormat](https://github.com/h4lfheart/UEFormat)** | Only for importing `.uemodel` (not needed for `.fbx`). |
+| **[Gacha Setup](https://github.com/PaoloESAN/gacha-setup/releases)** | Required for the rig: this add-on uses its rigger. From 3.9 on it also needs **[Expy Kit](https://github.com/pKrime/Expy-Kit)** installed (it can stay disabled). |
+| **[UEFormat](https://github.com/h4lfheart/UEFormat)** | Only for importing `.uemodel` (not needed for `.fbx`). If it's installed but disabled, the add-on enables it by itself. The official one is recommended. |
 
 ## Download and installation
 

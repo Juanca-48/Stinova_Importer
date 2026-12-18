@@ -1,8 +1,44 @@
 """Helpers shared by several modules."""
 # UI text is written in English; i18n.py translates it (Blender > Preferences > Interface > Language)
-import os
+import contextlib, os, sys
 import bpy
 from bpy.app.translations import pgettext_iface as iface_, pgettext_tip as tip_, pgettext_rpt as rpt_
+
+
+@contextlib.contextmanager
+def tolerant_ueformat():
+    """Some UEFormat forks (hiragara's 2.1.1) look up a texture for each new material in a debug step that crashes
+    on the paper version's materials (a dict where it expects a path) and aborts the whole import. Our shading
+    replaces those materials anyway, so while we import, a failure there only skips that step."""
+    saved = [(m, m.debug_material_json) for n, m in list(sys.modules.items())
+             if n.endswith("io_scene_ueformat.importer.logic") and hasattr(m, "debug_material_json")]
+    for m, f in saved:
+        def safe(*a, _f=f, **k):
+            try:
+                return _f(*a, **k)
+            except Exception as e:
+                print(f"[Strinova] UEFormat material lookup skipped: {e!r}")
+        m.debug_material_json = safe
+    try:
+        yield
+    finally:
+        for m, f in saved:
+            m.debug_material_json = f
+
+
+def ueformat_ready():
+    """True if UEFormat's importer is there, enabling an installed but disabled UEFormat (official
+    extension or legacy add-on) on the way: .uemodel imports need it."""
+    if hasattr(bpy.types, "UF_OT_import_uemodel"):  # hasattr(bpy.ops.uf, ...) is always True
+        return True
+    import addon_utils
+    for m in addon_utils.modules():
+        if m.__name__.split(".")[-1] == "io_scene_ueformat":
+            addon_utils.enable(m.__name__, default_set=True)  # default_set: it stays enabled in the preferences
+            if hasattr(bpy.types, "UF_OT_import_uemodel"):
+                print(f"[Strinova] UEFormat enabled: {m.__name__}")
+                return True
+    return False
 
 
 def _prefs():

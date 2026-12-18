@@ -198,7 +198,85 @@ def migrate():
             n += 1
     if n:
         print(f"[Strinova] {n} old Spanish names renamed to English")
+    return n + value_bars(bpy.context)
+
+
+def _actions(ob):
+    ad = ob.animation_data
+    if not ad:
+        return set()
+    return ({ad.action} if ad.action else set()) | {s.action for t in ad.nla_tracks for s in t.strips if s.action}
+
+
+def value_bars(context):
+    """Up to 2.1.0 a lighting panel's value bars rested at the bottom (black), so clearing the pose (Alt+G) turned
+    the character black. Their rest goes to the top (value 1); where each bar is posed and keyed stays."""
+    from . import shading as sh
+    n, shifted = 0, set()
+    for arm in [o for o in bpy.data.objects if o.type == "ARMATURE" and o.library is None and "ST Panel" in o.data.bones]:
+        bars = [b for b in (sh.picker_bone(arm, name) for name in sh.PICKERS)
+                if b and f"{b} Value" in arm.data.bones and sh._bar_drop(arm, b) > sh.R / 2]
+        if not bars:
+            continue
+        try:
+            _raise_rest(context, arm, [f"{b} Value" for b in bars], sh.VALUE_HEIGHT)
+        except RuntimeError as e:  # not in this view layer, a hidden collection...: it keeps working as before
+            print(f"[Strinova] {arm.name}: value bars left as they were ({e})")
+            continue
+        for b in bars:
+            v = arm.pose.bones[f"{b} Value"]
+            v.location.z -= sh.VALUE_HEIGHT
+            lim = next((c for c in v.constraints if c.type == "LIMIT_LOCATION"), None)
+            if lim:
+                lim.min_z, lim.max_z = -sh.VALUE_HEIGHT, 0.0
+            path = f'pose.bones["{b} Value"].location'
+            for act in _actions(arm):
+                for layer in act.layers:
+                    for strip in layer.strips:
+                        for bag in strip.channelbags:
+                            fc = bag.fcurves.find(path, index=2)
+                            if fc and (act, path) not in shifted:
+                                shifted.add((act, path))
+                                for k in fc.keyframe_points:
+                                    for co in (k.co, k.handle_left, k.handle_right):
+                                        co.y -= sh.VALUE_HEIGHT
+                                fc.update()
+        for ob in bpy.data.objects:  # the meshes lit by this panel: their drivers read the bar from its new rest
+            ad = ob.animation_data if ob.type == "MESH" else None
+            if ad and any(d.data_path.startswith('["st_l_') and any(t.id == arm for v in d.driver.variables for t in v.targets)
+                          for d in ad.drivers):
+                sh.bind_settings(ob, arm)
+        n += len(bars)
+        print(f"[Strinova] {arm.name}: {len(bars)} value bars now rest at the top (Alt+G keeps the light)")
     return n
+
+
+def _raise_rest(context, arm, bones, dz):
+    """Move `bones`' rest up by dz (edit mode needs the armature active and visible), then put things back."""
+    vl = context.view_layer
+    if arm.name not in vl.objects:
+        raise RuntimeError("not in the view layer")
+    active = vl.objects.active
+    mode = active.mode if active else "OBJECT"
+    hidden, hide_vp = arm.hide_get(), arm.hide_viewport
+    if mode != "OBJECT":
+        bpy.ops.object.mode_set(mode="OBJECT")
+    arm.hide_viewport = False
+    arm.hide_set(False)
+    vl.objects.active = arm
+    try:
+        bpy.ops.object.mode_set(mode="EDIT")
+        for n in bones:
+            e = arm.data.edit_bones[n]
+            e.head.z += dz
+            e.tail.z += dz
+        bpy.ops.object.mode_set(mode="OBJECT")
+    finally:
+        arm.hide_viewport = hide_vp
+        arm.hide_set(hidden)
+        vl.objects.active = active
+        if active and mode != "OBJECT":
+            bpy.ops.object.mode_set(mode=mode)
 
 
 @persistent

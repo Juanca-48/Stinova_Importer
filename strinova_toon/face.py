@@ -261,11 +261,12 @@ CLOSE_EYE = (  # keys that close one eye, by preference: biyan (闭眼: biyan_L,
 )
 
 
-def add_blink(context, rig, mesh):
+def add_blink(context, rig, mesh, only=None):
     """Models that close each eye with its own key (biyan_L / biyan_R, or eye_C_smile_L / _R) and have no key for both get
     a blink slider: it drives both keys on top of their own sliders (driver value = own + blink,
-    up to 1), so winks still work. Returns False when the model has no such pair or already blinks."""
-    keys = slider_keys(mesh)
+    up to 1), so winks still work. Returns False when the model has no such pair or already blinks.
+    only: the sliders to look at (others drive keys too, e.g. the face pads)."""
+    keys = slider_keys(mesh, only)
     if BLINK in rig.data.bones or not keys:
         return False
     found = [{} for _ in CLOSE_EYE]  # per pattern: side -> (slider, key)
@@ -309,8 +310,8 @@ def add_blink(context, rig, mesh):
     return True
 
 
-def slider_keys(mesh):
-    """{slider bone: (first key index, key name)} from the shape-key drivers Gacha made."""
+def slider_keys(mesh, only=None):
+    """{slider bone: (first key index, key name)} from the shape-key drivers Gacha made (of the `only` bones)."""
     out = {}
     sk = mesh.data.shape_keys
     if not (sk and sk.animation_data):
@@ -322,15 +323,15 @@ def slider_keys(mesh):
             continue
         for v in d.driver.variables:  # every slider of the key: its own and, for the eyes, the blink
             bone = v.targets[0].bone_target
-            if bone.startswith("CTRL-"):
+            if bone.startswith("CTRL-") and (only is None or bone in only):
                 out[bone] = min(out.get(bone, (1e9, "")), (index[m.group(1)], m.group(1)))
     return out
 
 
-def arrange_face(context, rig, mesh):
+def arrange_face(context, rig, mesh, only=None):
     """Move Gacha's face sliders into labelled sections and give each section a bone collection
-    (inside "Face"). Sliders only move, so their drivers (local Z) keep working."""
-    keys = slider_keys(mesh)
+    (inside "Face"). Sliders only move, so their drivers (local Z) keep working. only: as in slider_keys."""
+    keys = slider_keys(mesh, only)
     if not keys:
         return
     groups = {}

@@ -13,16 +13,17 @@ from .shading import node, sock
 
 MOD = "ST Skirt Push"
 GROUP = "ST Skirt"  # vertex group: how much each vertex is skirt
-VERSION = 13  # 2 =each vertex pushed no further than it stood at rest; 3 = the cloth in the way turns with the leg;
+VERSION = 14  # 2 =each vertex pushed no further than it stood at rest; 3 = the cloth in the way turns with the leg;
 #   4 = the rest limit only while the leg is still, exact swing angle; 5 = cloth lies on the thigh, hangs from the knee;
 #   6 = follow grows down from above the hip, cloth turned by a share of the swing (no creases); 7 = from higher up;
 #   9 = ribbons (long chains) swing out with the leg; 10 = and then droop; 11 = from their middle;
 #   12 = what is left inside goes out over the thigh as it is, not towards the swing at rest (high legs);
-#   13 = and what the blur pulls back inside goes out again after it
+#   13 = and what the blur pulls back inside goes out again after it; 14 = cloth on the leg's line follows whole
 REST = "ST Skirt Rest {}"  # point attribute: distance to each thigh at rest
 START = 0.2  # the capsule starts this far down the thigh: above, it is the hip, inside the skirt at rest
 SMOOTH = 6  # blur iterations of the push
 DEPTH = (-0.4, 0.3)  # the follow grows from this far above the hip joint to this far below (x thigh length)
+PLAN = (0.45, 0.25)  # cloth this close to the leg's line (x thigh length) follows it on any side
 RIBBON = "ST Skirt Ribbon"  # point attribute: how much each vertex is a long, thin chain (a ribbon, a long tail)
 RIBBON_LONG = 1.3  # a chain longer than this many thighs is a ribbon: it swings out with the leg
 RIBBON_SKIRT = 2.0  # ...and than this many times the skirt's median chain
@@ -79,9 +80,13 @@ def _leg_group():
     udir = _vm(ng, "NORMALIZE", u, None, -1950, 600)
     # near: how close to the leg's line (at rest) it hangs, measured across it: works above the joint too
     off_axis = _vm(ng, "SUBTRACT", u, _vm(ng, "SCALE", Dr, _vm(ng, "DOT_PRODUCT", u, Dr, -1950, 450), -1800, 450), -1650, 450)
-    near = _map(ng, shading.math(ng, "DIVIDE", _vm(ng, "LENGTH", off_axis, None, -1500, 600), _vm(ng, "LENGTH", HK, None, -1650, 700), -1350, 600), 0.6, 0.25, -1200, 600)
+    off = shading.math(ng, "DIVIDE", _vm(ng, "LENGTH", off_axis, None, -1500, 600), _vm(ng, "LENGTH", HK, None, -1650, 700), -1350, 600)
+    near = _map(ng, off, 0.6, 0.25, -1200, 600)
     across = _vm(ng, "NORMALIZE", off_axis, None, -1500, 450)
     ahead = _map(ng, _vm(ng, "DOT_PRODUCT", across, S, -1350, 450), -0.3, 0.4, -1200, 450)
+    # on the leg's line `across` flips from one vertex to the next (Flavia's front panels tore, 1 cm edges to 10):
+    # cloth that close is in the leg's way whatever its side
+    ahead = shading.math(ng, "MAXIMUM", ahead, _map(ng, off, PLAN[0], PLAN[1], -1200, 350), -1100, 450)
     # atan2, not acos: near 0 deg acos turned a still leg by a hair, millimetres at the hem
     swing = shading.math(ng, "ARCTAN2", _vm(ng, "LENGTH", _vm(ng, "CROSS_PRODUCT", Dr, D, -2100, -150), None, -1950, -150), cos_swing, -1800, -200)
     # a dead zone of 3 deg: the rig's rest pose isn't exactly the rest position (the IK leg sits a hair off)

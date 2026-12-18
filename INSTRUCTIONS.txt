@@ -19,7 +19,10 @@ Video tutorial: https://youtu.be/VxEE8AULq78
 - Blender 5.2 or 5.3.
 - Gacha Setup (the "setup_wizard" add-on), for the rig:
   https://github.com/PaoloESAN/gacha-setup/releases
-- UEFormat v10 or later, only to import .uemodel:
+  From Gacha Setup 3.9 on, it also needs the Expy Kit add-on installed (it can
+  stay disabled): https://github.com/pKrime/Expy-Kit
+- UEFormat v10 or later, only to import .uemodel (installed but disabled, the
+  add-on enables it by itself). The official one is recommended:
   https://github.com/h4lfheart/UEFormat
 - The character's textures (.png with the game's names), next to the model or
   in a folder above it, as FModel exports them. Without them the rig and the
@@ -151,6 +154,25 @@ the left Eyes, Pupils and Brows; on the right Mouth, Lips and Head & Other.
 - Eyes, pupils and brows are split into Both, Right and Left.
 - Blink: "CTRL-ST Blink" closes both eyes at once.
 - Gaze: the eyes follow the "Gaze" control in front of the face.
+
+With Gacha Setup 3.9 or later the face is controlled like this instead (seen
+from the front: eyes on the left of the face, mouth on its right):
+- Eyes, Mouth (with the phonemes) and Lips: one slider per expression, with
+  its name, in sections like the ones above (the eyes' in Both / Right /
+  Left), plus "Blink".
+- Brows, Pupils and Face (cheeks, nose, jaw, head): pads. Drag a pad's knob onto a cell: that expression goes to
+  full, and between two cells it blends them. Each pad has every expression of
+  its kind the character has, with its name on the cell.
+  - Brows: the middle row ("Both") moves both brows; the top row ("Left") and
+    the bottom one ("Right") only one (cells marked L / R).
+  - Pupils and Face: the knob rests in the middle (nothing). In Pupils, the
+    cells above, below and to the sides make the pupils look that way. In Face
+    each expression sits towards where it moves the face: the jaw below, a
+    cheek on its side.
+  - "Strength", the bar next to each pad, doses whatever its knob is on: at
+    the top full, at the bottom nothing.
+  A pad shows one expression at a time (or two, between cells): to combine two
+  of the same pad, use keyframes or Blender's shape key list.
 
 
 8. PAPER VERSION

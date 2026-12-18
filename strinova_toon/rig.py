@@ -3,7 +3,7 @@ constraint 'physics' for hair, clothes and chest."""
 import bpy, re, math, contextlib
 from mathutils import Vector
 from .common import target_mesh
-from . import shading, face, accessory, skirt
+from . import shading, face, accessory, skirt, pads
 from .common import iface_, tip_, rpt_
 
 # ---------- rig + physics ----------
@@ -326,15 +326,26 @@ def others_aside(context, obj):
     # its face rig takes the first mesh with shape keys in bpy.data, scene or not: point it at this one
     from setup_wizard.character_rig_setup import nte_face_rig
     find_face = nte_face_rig.find_face_mesh
-    nte_face_rig.find_face_mesh = lambda: obj
+    nte_face_rig.find_face_mesh = lambda *a, **k: obj  # 3.9 passes armature=
     # ...and deletes every WGT-Face_* object first, the other characters' face sliders included
     face_wgts = [(o, o.name) for o in bpy.data.objects if o.name.startswith("WGT-Face_")]
     for o, name in face_wgts:
         o.name = "ST " + name
+    # Gacha 3.9 adds ZZZ's lighting panel to NTE rigs: it joins or deletes every armature named "lighting panel"
+    # in the file (ours and the other characters') and drives NTE materials we don't use. Skip it: we have our own
+    try:
+        from setup_wizard.character_rig_setup import lighting_panel_setup as gacha_lp
+    except ImportError:  # Gacha 3.8: no such panel
+        gacha_lp = None
+    gacha_import = getattr(gacha_lp, "import_nte_lighting_panel", None)
+    if gacha_import:
+        gacha_lp.import_nte_lighting_panel = lambda *a, **k: False
     try:
         yield
     finally:
         nte_face_rig.find_face_mesh = find_face
+        if gacha_import:
+            gacha_lp.import_nte_lighting_panel = gacha_import
         for o, name in face_wgts:
             o.name = name  # gets .001 if the new face made one with the same name
         for c in parked:
@@ -607,6 +618,19 @@ def _layer_coll(lc, coll):
     return next((x for x in (_layer_coll(ch, coll) for ch in lc.children) if x), None)
 
 
+NEEDS_EXPY = "Gacha Setup 3.9 needs the Expy Kit add-on installed (it can stay disabled): install it and import again"
+
+
+def expy_missing():
+    """Gacha Setup 3.9+ builds the Rigify controls with Expy Kit (installed, enabled or not); without it the rig
+    comes out with only DEF bones."""
+    import sys, addon_utils
+    gacha = sys.modules.get("setup_wizard")
+    if not gacha or tuple(getattr(gacha, "bl_info", {}).get("version", (0,))) < (3, 9):
+        return False
+    return not any("expy" in m.__name__.lower() for m in addon_utils.modules())
+
+
 class STRINOVA_OT_rig(bpy.types.Operator):
     bl_idname = "strinova.rig_physics"
     bl_label = "Generate rig"
@@ -621,6 +645,9 @@ class STRINOVA_OT_rig(bpy.types.Operator):
         prefs = context.preferences.addons
         if "setup_wizard" not in prefs:
             self.report({"ERROR"}, rpt_("Enable the Gacha Setup add-on"))
+            return {"CANCELLED"}
+        if expy_missing():
+            self.report({"ERROR"}, rpt_(NEEDS_EXPY))
             return {"CANCELLED"}
         obj = target_mesh(context)
         arm = obj.find_armature()
@@ -644,6 +671,10 @@ class STRINOVA_OT_rig(bpy.types.Operator):
             if not rig or "DEF-spine.006" not in rig.pose.bones:
                 self.report({"ERROR"}, rpt_("Gacha Setup did not generate the rig (check the console)"))
                 return {"CANCELLED"}
+            if "ORG-spine.006" not in rig.pose.bones:  # Gacha 3.9 without Expy Kit: no Rigify controls, only DEF bones
+                self.report({"ERROR"}, rpt_("Gacha Setup made an incomplete rig: since 3.9 it needs the Expy Kit add-on "
+                                            "installed (it can stay disabled)"))
+                return {"CANCELLED"}
             # Strinova's weights are authored for rigid bones. Rigify's B-bones (8-10 segments) bend the
             # mesh differently and, since Gacha's NTE rigger flips the roll of consecutive spine bones,
             # tilting the chest twisted the torso. One segment deforms like the game.
@@ -656,8 +687,11 @@ class STRINOVA_OT_rig(bpy.types.Operator):
             fix_breasts(context, rig)
             face.add_gaze(context, rig)
             eye_chains(context, rig)  # eye highlights filed as clothes (Eika S211)
-            face.add_blink(context, rig, obj)  # before arrange_face, which lays its slider out
-            face.arrange_face(context, rig, obj)
+            if pads.ROOT in rig.data.bones:  # Gacha 3.9+: its face panel is made for NTE's keys, ours replaces it
+                pads.build(context, rig, obj)
+            else:
+                face.add_blink(context, rig, obj)  # before arrange_face, which lays its slider out
+                face.arrange_face(context, rig, obj)
             face.add_face_bones(rig, obj)
             if not accessory.add_existing(rig, obj):  # masks with their own bone (Eika S111: mask_bone)
                 accessory.add_headgear(context, rig, obj)  # else Eika's masks hang from hair_tt_*

@@ -110,7 +110,8 @@ def import_file(path):
         bpy.ops.import_scene.fbx(filepath=path, ignore_leaf_bones=False)  # as the character's: keep the real tip bones
     else:
         d, f = os.path.split(path)
-        bpy.ops.uf.import_uemodel(filepath=path, directory=d, files=[{"name": f}])
+        with common.tolerant_ueformat():
+            bpy.ops.uf.import_uemodel(filepath=path, directory=d, files=[{"name": f}])
     return [o for o in bpy.data.objects if o not in before]
 
 
@@ -683,8 +684,8 @@ class STRINOVA_OT_import_weapon(bpy.types.Operator, ImportHelper):
         if any(re.match(r"mesh[23]d", part, re.I) for f in files for part in os.path.normpath(f).split(os.sep)):
             self.report({"ERROR"}, rpt_("That is a character, not a weapon: use Import character"))
             return {"CANCELLED"}
-        if any(f.lower().endswith(".uemodel") for f in files) and not hasattr(bpy.types, "UF_OT_import_uemodel"):
-            self.report({"ERROR"}, rpt_("UEFormat is not enabled: enable it or import the weapon as .fbx"))
+        if any(f.lower().endswith(".uemodel") for f in files) and not common.ueformat_ready():
+            self.report({"ERROR"}, rpt_("UEFormat is not installed: install it or import the weapon as .fbx"))
             return {"CANCELLED"}
         common.remember_fmodel(files[0])
         if context.mode != "OBJECT":

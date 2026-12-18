@@ -19,7 +19,10 @@ Video tutorial (en inglés): https://youtu.be/VxEE8AULq78
 - Blender 5.2 o 5.3.
 - Gacha Setup (add-on "setup_wizard"), para el rig:
   https://github.com/PaoloESAN/gacha-setup/releases
-- UEFormat v10 o superior, solo para importar .uemodel:
+  Desde Gacha Setup 3.9 necesita además el add-on Expy Kit instalado (puede
+  quedar desactivado): https://github.com/pKrime/Expy-Kit
+- UEFormat v10 o superior, solo para importar .uemodel (si está instalado pero
+  desactivado, el add-on lo activa solo). Se recomienda el oficial:
   https://github.com/h4lfheart/UEFormat
 - Las texturas del personaje (.png con los nombres del juego), junto al modelo
   o en una carpeta por encima, como las exporta FModel. Sin ellas el rig y la
@@ -154,6 +157,27 @@ derecha Mouth (boca), Lips (labios) y Head & Other (cabeza y otros).
 - Ojos, pupilas y cejas se dividen en ambos lados (Both), derecha e izquierda.
 - Parpadeo: "CTRL-ST Blink" cierra los dos ojos a la vez.
 - Mirada: los ojos siguen al control "Gaze", delante de la cara.
+
+Con Gacha Setup 3.9 o superior la cara se controla en cambio así (vista de
+frente: los ojos a la izquierda de la cara, la boca a su derecha):
+- Eyes (ojos), Mouth (boca, con los fonemas) y Lips (labios): un deslizador
+  por expresión, con su nombre, en secciones como las de arriba (las de ojos
+  en Both / Right / Left), más "Blink" (parpadeo).
+- Brows (cejas), Pupils (pupilas) y Face (cara: mejillas, nariz, mandíbula,
+  cabeza): pads. Arrastra la
+  perilla de un pad sobre una celda: esa expresión se aplica completa, y entre
+  dos celdas las mezcla. Cada pad tiene todas las expresiones de su tipo que
+  tenga el personaje, con su nombre en la celda.
+  - Brows: la fila del medio ("Both") mueve las dos cejas; la de arriba
+    ("Left") y la de abajo ("Right"), solo una (celdas marcadas L / R).
+  - Pupils y Face: la perilla reposa en el centro (nada). En Pupils, las
+    celdas de arriba, abajo y a los lados hacen mirar a las pupilas hacia ese
+    lado. En Face cada expresión queda hacia donde mueve la cara: la mandíbula
+    abajo, una mejilla en su lado.
+  - "Strength", la barra junto a cada pad, dosifica lo que tenga su perilla:
+    arriba completo, abajo nada.
+  Un pad muestra una expresión a la vez (o dos, entre celdas): para combinar
+  dos del mismo pad, usa keyframes o la lista de shape keys de Blender.
 
 
 8. VERSIÓN DE PAPEL
