@@ -213,16 +213,27 @@ def value_bars(context):
     the character black. Their rest goes to the top (value 1); where each bar is posed and keyed stays."""
     from . import shading as sh
     n, shifted = 0, set()
-    for arm in [o for o in bpy.data.objects if o.type == "ARMATURE" and o.library is None and "ST Panel" in o.data.bones]:
-        bars = [b for b in (sh.picker_bone(arm, name) for name in sh.PICKERS)
-                if b and f"{b} Value" in arm.data.bones and sh._bar_drop(arm, b) > sh.R / 2]
-        if not bars:
-            continue
-        try:
-            _raise_rest(context, arm, [f"{b} Value" for b in bars], sh.VALUE_HEIGHT)
-        except RuntimeError as e:  # not in this view layer, a hidden collection...: it keeps working as before
-            print(f"[Strinova] {arm.name}: value bars left as they were ({e})")
-            continue
+    arms = [o for o in bpy.data.objects if o.type == "ARMATURE" and o.library is None and "ST Panel" in o.data.bones]
+    raised = {}  # armature data -> its bars, raised once: linked duplicates (Alt+D) share it but each has its own pose
+    for arm in arms:
+        if arm.data in raised:
+            bars = raised[arm.data]
+        else:
+            bars = [b for b in (sh.picker_bone(arm, name) for name in sh.PICKERS)
+                    if b and f"{b} Value" in arm.data.bones and sh._bar_drop(arm, b) > sh.R / 2]
+            if not bars:
+                continue
+            users = [o for o in arms if o.data == arm.data]
+            for user in users:  # edit mode needs one of them in the view layer
+                try:
+                    _raise_rest(context, user, [f"{b} Value" for b in bars], sh.VALUE_HEIGHT)
+                    break
+                except RuntimeError as e:  # not in this view layer, a hidden collection...
+                    err = e
+            else:
+                print(f"[Strinova] {arm.name}: value bars left as they were ({err})")  # they keep working as before
+                continue
+            raised[arm.data] = bars
         for b in bars:
             v = arm.pose.bones[f"{b} Value"]
             v.location.z -= sh.VALUE_HEIGHT

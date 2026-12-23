@@ -141,6 +141,7 @@ ES = {
     "Pick the weapon (.uemodel or .fbx) or the folder of one of its skins":
         "Elige el arma (.uemodel o .fbx) o la carpeta de una de sus skins",
     "That is a character, not a weapon: use Import character": "Eso es un personaje, no un arma: usa Importar personaje",
+    "The update failed and the previous version was kept: {}": "La actualización falló y se mantuvo la versión anterior: {}",
     "UEFormat is not installed: install it or import the weapon as .fbx": "UEFormat no está instalado: instálalo o importa el arma como .fbx",
     "The file has no model": "El archivo no trae ningún modelo",
     ", {}/{} materials": ", {}/{} materiales",

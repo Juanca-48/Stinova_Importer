@@ -95,7 +95,19 @@ def install(url):
             if "strinova_toon/__init__.py" not in names or any(n.startswith("/") or ".." in n.split("/") for n in names):
                 return rpt_("The downloaded file isn't a Strinova Toon Setup release")
             z.extractall(tmp)
-        shutil.copytree(os.path.join(tmp, "strinova_toon"), addon_dir(), dirs_exist_ok=True)
+        # the copy goes file by file into the live folder: if it stops halfway (disk full, a file locked by an
+        # antivirus) the previous version is put back, not left mixed with the new one
+        backup = os.path.join(tmp, "previous")
+        shutil.copytree(addon_dir(), backup, ignore=shutil.ignore_patterns("__pycache__"))
+        try:
+            shutil.copytree(os.path.join(tmp, "strinova_toon"), addon_dir(), dirs_exist_ok=True)
+        except Exception as e:
+            try:
+                shutil.copytree(backup, addon_dir(), dirs_exist_ok=True)
+            except shutil.Error:  # the files it can't write back are the ones the update couldn't write either
+                pass
+            why = e.args[0][0][2] if isinstance(e, shutil.Error) and e.args and e.args[0] else str(e)  # (src, dst, why) per file
+            return rpt_("The update failed and the previous version was kept: {}").format(str(why)[:150])
         return None
     except Exception as e:
         return str(e)[:200]

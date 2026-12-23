@@ -26,19 +26,31 @@ def tolerant_ueformat():
             m.debug_material_json = f
 
 
-def ueformat_ready():
+def ueformat_ready(at_startup=False):
     """True if UEFormat's importer is there, enabling an installed but disabled UEFormat (official
-    extension or legacy add-on) on the way: .uemodel imports need it."""
+    extension or legacy add-on) on the way: .uemodel imports need it. One that failed to enable (a broken
+    install) is remembered in the preferences and not retried at startup, only on import."""
     if hasattr(bpy.types, "UF_OT_import_uemodel"):  # hasattr(bpy.ops.uf, ...) is always True
         return True
     import addon_utils
+    entry = bpy.context.preferences.addons.get(__package__)
+    prefs = entry.preferences if entry else None
+    failed = set(filter(None, prefs.ueformat_failed.split(";"))) if prefs else set()
+    ok = False
     for m in addon_utils.modules():
-        if m.__name__.split(".")[-1] == "io_scene_ueformat":
-            addon_utils.enable(m.__name__, default_set=True)  # default_set: it stays enabled in the preferences
-            if hasattr(bpy.types, "UF_OT_import_uemodel"):
-                print(f"[Strinova] UEFormat enabled: {m.__name__}")
-                return True
-    return False
+        name = m.__name__
+        if name.split(".")[-1] != "io_scene_ueformat" or (at_startup and name in failed):
+            continue
+        addon_utils.enable(name, default_set=True)  # default_set: it stays enabled in the preferences
+        if hasattr(bpy.types, "UF_OT_import_uemodel"):
+            print(f"[Strinova] UEFormat enabled: {name}")
+            failed.discard(name)
+            ok = True
+            break
+        failed.add(name)
+    if prefs and prefs.ueformat_failed != ";".join(sorted(failed)):
+        prefs.ueformat_failed = ";".join(sorted(failed))
+    return ok
 
 
 def _prefs():

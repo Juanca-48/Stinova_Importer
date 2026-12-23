@@ -165,6 +165,7 @@ class STRINOVA_AddonPreferences(bpy.types.AddonPreferences):
         name="Check for updates at startup", default=True,
         description="Once a day, when Blender starts, looks on GitHub for a newer release (only if Blender may go online)")
     last_update_check: bpy.props.FloatProperty(options={"HIDDEN"})
+    ueformat_failed: bpy.props.StringProperty(options={"HIDDEN"})  # see common.ueformat_ready
 
     def draw(self, context):
         self.layout.prop(self, "fmodel_dir")
@@ -181,7 +182,7 @@ def register():
         bpy.utils.register_class(c)
     toonlights.register_props()
     def startup_check():  # the preferences are read when it runs: at register they may not be loaded yet
-        common.ueformat_ready()  # installed but disabled (e.g. after installing or updating it): enable it
+        common.ueformat_ready(at_startup=True)  # installed but disabled (e.g. after installing or updating it): enable it
         entry = bpy.context.preferences.addons.get(__name__)
         return updater.startup(entry.preferences if entry else None)
     bpy.app.timers.register(startup_check, first_interval=3.0)
