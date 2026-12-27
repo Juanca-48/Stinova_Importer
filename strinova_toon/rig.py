@@ -3,7 +3,7 @@ constraint 'physics' for hair, clothes and chest."""
 import bpy, re, math, contextlib
 from mathutils import Vector
 from .common import target_mesh
-from . import shading, face, accessory, skirt, pads
+from . import common, shading, face, accessory, skirt, pads
 from .common import iface_, tip_, rpt_
 
 # ---------- rig + physics ----------
@@ -626,8 +626,8 @@ def expy_missing():
     comes out with only DEF bones."""
     import sys, addon_utils
     gacha = sys.modules.get("setup_wizard")
-    if not gacha or tuple(getattr(gacha, "bl_info", {}).get("version", (0,))) < (3, 9):
-        return False
+    if not gacha or not (3, 9) <= tuple(getattr(gacha, "bl_info", {}).get("version", (0,))) < (4, 0):
+        return False  # 4.0 builds the metarig itself
     return not any("expy" in m.__name__.lower() for m in addon_utils.modules())
 
 
@@ -662,11 +662,16 @@ class STRINOVA_OT_rig(bpy.types.Operator):
         context.view_layer.objects.active = arm
         arm.select_set(True)
         bend_straight_fingers(context, arm)
+        common.hide_from_lights_plus()  # in case Gacha Setup was enabled after startup
         # the lighting panel is shading's business: it steps aside while Gacha's rigger runs and
         # joins the new rig afterwards
         with others_aside(context, obj), shading.lighting_panel_aside(context, obj):
             # NTE shares Strinova's hyphenated Bip001 skeleton, so Gacha Setup's NTE rigger maps it as is
-            bpy.ops.hoyoverse.rig_character(game_type="NEVERNESS_TO_EVERNESS")
+            # Gacha 4.0: rig this armature only and skip its lighting panel (we have our own); older ones lack the options
+            op = bpy.ops.hoyoverse.rig_character
+            known = op.get_rna_type().properties.keys()
+            extra = {"target_armature": arm.name, "skip_lighting_panel": True}
+            op(game_type="NEVERNESS_TO_EVERNESS", **{k: v for k, v in extra.items() if k in known})
             rig = obj.find_armature()
             if not rig or "DEF-spine.006" not in rig.pose.bones:
                 self.report({"ERROR"}, rpt_("Gacha Setup did not generate the rig (check the console)"))

@@ -53,6 +53,69 @@ def ueformat_ready(at_startup=False):
     return ok
 
 
+def _gacha_lights():
+    for name in ("setup_wizard.utilities.new_lights", "setup_wizard.utilites.new_lights"):  # Gacha 4.0, 3.9
+        m = sys.modules.get(name)
+        if m and hasattr(m, "is_kythera_character"):
+            return m
+
+
+def _is_strinova(lights, owner):
+    try:
+        objs = lights.character_objects(owner)
+    except Exception:
+        objs = {owner}
+    return any(o.get("st_source") or o.get("st_paper") or o.get("st_weapon") or o.get("st_weapon_rig")
+               or "ST Outline" in getattr(o, "modifiers", ()) for o in objs if o)
+
+
+def hide_from_lights_plus():
+    """Gacha Setup's Lights+ (Blender 5.3) rewires every material of a character, and its NPR mode washes our toon
+    shading out. Gacha hides it (box, operator, NPR panel) only for Kythera's ZZZ shader and has no per-game switch,
+    so our characters answer its Kythera check too. Our shader is emission-based: scene lights, NPR_Sun
+    included, don't touch it."""
+    m = _gacha_lights()
+    if not m or getattr(m.is_kythera_character, "strinova_orig", None):
+        return
+    orig = m.is_kythera_character
+
+    def is_kythera_character(owner):
+        return orig(owner) or (owner is not None and _is_strinova(m, owner))
+    is_kythera_character.strinova_orig = orig
+    m.is_kythera_character = is_kythera_character
+
+
+def restore_lights_plus():
+    m = _gacha_lights()
+    orig = m and getattr(m.is_kythera_character, "strinova_orig", None)
+    if orig:
+        m.is_kythera_character = orig
+
+
+GACHA_GAME = "STRINOVA"
+
+
+def register_gacha_game():
+    """Gacha Setup 4.0+ lists games from add-ons in its game selector; its "Setup Character" opens our import."""
+    if "setup_wizard" not in sys.modules:
+        return
+    try:
+        from setup_wizard import api
+    except ImportError:  # Gacha 3.x: no extension API
+        return
+    if GACHA_GAME in api.get_registry_hub().games:
+        return
+    api.register_game(api.GameDefinition(
+        id=GACHA_GAME, display_name="Strinova", short_name="strinova", category="Others",
+        wizard_operator="strinova.import_character", model_formats=("uemodel", "fbx")), extension_id=__package__)
+
+
+def unregister_gacha_game():
+    api = sys.modules.get("setup_wizard.api")
+    if api:
+        api.unregister_extension(__package__)
+
+
 def _prefs():
     addon = bpy.context.preferences.addons.get(__package__)
     return addon.preferences if addon else None

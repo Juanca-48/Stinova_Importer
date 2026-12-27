@@ -183,9 +183,12 @@ def register():
     toonlights.register_props()
     def startup_check():  # the preferences are read when it runs: at register they may not be loaded yet
         common.ueformat_ready(at_startup=True)  # installed but disabled (e.g. after installing or updating it): enable it
+        common.hide_from_lights_plus()  # Gacha Setup registers after us: patch it once it's loaded
+        common.register_gacha_game()
         entry = bpy.context.preferences.addons.get(__name__)
         return updater.startup(entry.preferences if entry else None)
     bpy.app.timers.register(startup_check, first_interval=3.0)
+    common.register_gacha_game()  # Gacha already loaded (enabled before us); else the startup check does it
     bpy.types.Scene.strinova_do_shading = bpy.props.BoolProperty(
         name="Apply Toon Shading", default=True, description="Toon materials, lighting and outline on import")
     bpy.types.Scene.strinova_do_rig = bpy.props.BoolProperty(
@@ -209,6 +212,8 @@ def register():
 
 
 def unregister():
+    common.restore_lights_plus()
+    common.unregister_gacha_game()
     del bpy.types.Scene.strinova_fast_viewport
     del bpy.types.Scene.strinova_char_dir
     del bpy.types.Scene.strinova_do_shading
